@@ -134,19 +134,19 @@ def login():
     finally:
         conn.close()
 
-    if user and check_password_hash(user["password"], password):
-        return jsonify({
-            "success": True,
-            "message": "Login successful",
-            "user": {
-                "name": user["name"],
-                "email": user["email"]
-            }
-        })
-
+if user and check_password_hash(user["password"], password):
+    return jsonify({
+        "success": True,
+        "message": "Login successful",
+        "user": {
+            "name": user["name"],
+            "email": user["email"]
+        }
+    }), 200
+else:
     return jsonify({
         "success": False,
-        "message": "Invalid email or password"
+        "message": "Invalid email or password. Please register first or check your credentials."
     }), 401
 
 
