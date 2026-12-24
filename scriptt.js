@@ -1,5 +1,6 @@
+/                           
 // =====================================================
-// NOTENOVA AI - COMPLETE UPDATED JAVASCRIPT
+// NOTENOVA AI - COMPLETE JAVASCRIPT
 // =====================================================
 
 const API_URL = "https://notenovaaiwebsite.onrender.com";
@@ -51,28 +52,16 @@ const favoritesGrid = document.querySelector(
     "#favoritesSection .recent-grid"
 );
 
-// Account elements
 const accountForm = document.getElementById("accountForm");
 const accountName = document.getElementById("accountName");
 const accountEmail = document.getElementById("accountEmail");
 const accountMessage = document.getElementById("accountMessage");
 
-// Notification elements
-const notificationSummary =
-    document.getElementById("notificationSummary");
-
-const notificationFavorites =
-    document.getElementById("notificationFavorites");
-
-const notificationUpdates =
-    document.getElementById("notificationUpdates");
-
-const saveNotificationBtn =
-    document.getElementById("saveNotificationBtn");
-
-const notificationMessage =
-    document.getElementById("notificationMessage");
-
+const notificationSummary = document.getElementById("notificationSummary");
+const notificationFavorites = document.getElementById("notificationFavorites");
+const notificationUpdates = document.getElementById("notificationUpdates");
+const saveNotificationBtn = document.getElementById("saveNotificationBtn");
+const notificationMessage = document.getElementById("notificationMessage");
 
 // =====================================================
 // CURRENT USER
@@ -81,9 +70,8 @@ const notificationMessage =
 let currentUser = null;
 let currentSummaryId = null;
 
-
 // =====================================================
-// LOCAL STORAGE KEYS
+// LOCAL STORAGE
 // =====================================================
 
 function getStorageKey(type) {
@@ -93,37 +81,29 @@ function getStorageKey(type) {
         currentUser.email.toLowerCase();
 }
 
-
-// =====================================================
-// NOTES STORAGE
-// =====================================================
-
 function getSavedNotes() {
     const key = getStorageKey("notes");
-
     if (!key) return [];
 
     try {
         return JSON.parse(localStorage.getItem(key)) || [];
     } catch (error) {
-        console.error("Notes Storage Error:", error);
+        console.error("Notes error:", error);
         return [];
     }
 }
 
 function saveNotes(notes) {
     const key = getStorageKey("notes");
-
     if (!key) return;
 
     try {
         localStorage.setItem(key, JSON.stringify(notes));
     } catch (error) {
-        console.error("Could not save notes:", error);
+        console.error("Save notes error:", error);
         alert("Unable to save notes in this browser.");
     }
 }
-
 
 // =====================================================
 // ACCOUNT STORAGE
@@ -131,7 +111,6 @@ function saveNotes(notes) {
 
 function getAccountName(defaultName) {
     const key = getStorageKey("account");
-
     if (!key) return defaultName;
 
     return localStorage.getItem(key) || defaultName;
@@ -139,64 +118,57 @@ function getAccountName(defaultName) {
 
 function saveAccountName(name) {
     const key = getStorageKey("account");
-
     if (!key) return false;
 
     try {
         localStorage.setItem(key, name);
         return true;
     } catch (error) {
-        console.error("Account Storage Error:", error);
+        console.error(error);
         return false;
     }
 }
-
 
 // =====================================================
 // NOTIFICATION STORAGE
 // =====================================================
 
 function getNotificationSettings() {
-    const key = getStorageKey("notifications");
-
     const defaults = {
         summary: true,
         favorites: true,
         updates: false
     };
 
+    const key = getStorageKey("notifications");
     if (!key) return defaults;
 
     try {
-        const saved = JSON.parse(localStorage.getItem(key));
-
-        return saved
-            ? { ...defaults, ...saved }
-            : defaults;
-
+        return {
+            ...defaults,
+            ...(JSON.parse(localStorage.getItem(key)) || {})
+        };
     } catch (error) {
-        console.error("Notification Storage Error:", error);
+        console.error(error);
         return defaults;
     }
 }
 
 function saveNotificationSettings(settings) {
     const key = getStorageKey("notifications");
-
     if (!key) return false;
 
     try {
         localStorage.setItem(key, JSON.stringify(settings));
         return true;
     } catch (error) {
-        console.error("Notification Save Error:", error);
+        console.error(error);
         return false;
     }
 }
 
-
 // =====================================================
-// SHOW LOGIN
+// PAGE NAVIGATION
 // =====================================================
 
 function showLogin() {
@@ -204,17 +176,9 @@ function showLogin() {
     signupPage.classList.add("hidden");
     dashboardPage.classList.add("hidden");
 
-    if (sidebar) {
-        sidebar.classList.remove("open");
-    }
-
+    if (sidebar) sidebar.classList.remove("open");
     dashboardPage.classList.remove("sidebar-open");
 }
-
-
-// =====================================================
-// SHOW SIGNUP
-// =====================================================
 
 function showSignup() {
     loginPage.classList.add("hidden");
@@ -222,70 +186,15 @@ function showSignup() {
     dashboardPage.classList.add("hidden");
 }
 
-
-// =====================================================
-// LOAD ACCOUNT DETAILS
-// =====================================================
-
-function loadAccountDetails() {
-    if (!currentUser) return;
-
-    const savedName = getAccountName(currentUser.name);
-
-    currentUser.name = savedName;
-
-    if (accountName) {
-        accountName.value = savedName;
-    }
-
-    if (accountEmail) {
-        accountEmail.value = currentUser.email;
-    }
-
-    if (userName) {
-        userName.textContent = savedName;
-    }
-
-    if (avatar) {
-        avatar.textContent = savedName.charAt(0).toUpperCase();
-    }
-}
-
-
-// =====================================================
-// LOAD NOTIFICATION SETTINGS
-// =====================================================
-
-function loadNotificationSettings() {
-    const settings = getNotificationSettings();
-
-    if (notificationSummary) {
-        notificationSummary.checked = settings.summary;
-    }
-
-    if (notificationFavorites) {
-        notificationFavorites.checked = settings.favorites;
-    }
-
-    if (notificationUpdates) {
-        notificationUpdates.checked = settings.updates;
-    }
-}
-
-
-// =====================================================
-// SHOW DASHBOARD
-// =====================================================
-
 function showDashboard(name, email) {
-    loginPage.classList.add("hidden");
-    signupPage.classList.add("hidden");
-    dashboardPage.classList.remove("hidden");
-
     currentUser = {
         name: name || "User",
         email: email || ""
     };
+
+    loginPage.classList.add("hidden");
+    signupPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
 
     loadAccountDetails();
     loadNotificationSettings();
@@ -296,9 +205,8 @@ function showDashboard(name, email) {
     showSection("dashboard");
 }
 
-
 // =====================================================
-// LOGIN / SIGNUP LINKS
+// LOGIN AND SIGNUP LINKS
 // =====================================================
 
 if (showSignupBtn) {
@@ -314,7 +222,6 @@ if (showLoginBtn) {
         showLogin();
     });
 }
-
 
 // =====================================================
 // REGISTER ACCOUNT
@@ -340,10 +247,19 @@ if (signupForm) {
             return;
         }
 
-        const submitButton =
-            signupForm.querySelector('button[type="submit"]');
+        const submitButton = signupForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (!submitButton) {
+            alert("Create Account button not found.");
+            return;
+        }
+
+        const originalText = submitButton.textContent;
 
         submitButton.disabled = true;
+        submitButton.textContent = "Creating Account...";
 
         try {
             const response = await fetch(`${API_URL}/register`, {
@@ -367,17 +283,21 @@ if (signupForm) {
 
             alert("Account created successfully!");
 
+            signupForm.reset();
             showDashboard(name, email);
 
         } catch (error) {
-            console.error("Register Error:", error);
-            alert("Cannot connect to Flask backend.");
+            console.error("Registration Error:", error);
+            alert("Cannot connect to backend. Please try again.");
+
         } finally {
             submitButton.disabled = false;
+            submitButton.textContent = originalText;
         }
     });
+} else {
+    console.error("Signup form not found!");
 }
-
 
 // =====================================================
 // LOGIN
@@ -395,10 +315,14 @@ if (loginForm) {
             return;
         }
 
-        const submitButton =
-            loginForm.querySelector('button[type="submit"]');
+        const submitButton = loginForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        const originalText = submitButton.textContent;
 
         submitButton.disabled = true;
+        submitButton.textContent = "Logging in...";
 
         try {
             const response = await fetch(`${API_URL}/login`, {
@@ -429,15 +353,16 @@ if (loginForm) {
         } catch (error) {
             console.error("Login Error:", error);
             alert("Cannot connect to Flask backend.");
+
         } finally {
             submitButton.disabled = false;
+            submitButton.textContent = originalText;
         }
     });
 }
 
-
 // =====================================================
-// SIDEBAR MENU
+// SIDEBAR
 // =====================================================
 
 if (menuBtn && sidebar) {
@@ -450,7 +375,6 @@ if (menuBtn && sidebar) {
         );
     });
 }
-
 
 // =====================================================
 // DASHBOARD NAVIGATION
@@ -517,10 +441,24 @@ navLinks.forEach(function(link) {
     });
 });
 
+// =====================================================
+// ACCOUNT DETAILS
+// =====================================================
 
-// =====================================================
-// UPDATE ACCOUNT DETAILS
-// =====================================================
+function loadAccountDetails() {
+    if (!currentUser) return;
+
+    const savedName = getAccountName(currentUser.name);
+    currentUser.name = savedName;
+
+    if (accountName) accountName.value = savedName;
+    if (accountEmail) accountEmail.value = currentUser.email;
+    if (userName) userName.textContent = savedName;
+
+    if (avatar) {
+        avatar.textContent = savedName.charAt(0).toUpperCase();
+    }
+}
 
 if (accountForm) {
     accountForm.addEventListener("submit", function(event) {
@@ -539,36 +477,39 @@ if (accountForm) {
         }
 
         if (!saveAccountName(newName)) {
-            if (accountMessage) {
-                accountMessage.textContent =
-                    "Unable to save account details.";
-            }
+            accountMessage.textContent = "Unable to save account details.";
             return;
         }
 
         currentUser.name = newName;
-
-        if (userName) {
-            userName.textContent = newName;
-        }
-
-        if (avatar) {
-            avatar.textContent = newName.charAt(0).toUpperCase();
-        }
+        loadAccountDetails();
 
         if (accountMessage) {
             accountMessage.textContent =
-                "Account name updated successfully! ✓";
+                "Account name updated successfully!";
         }
-
-        alert("Account details saved successfully!");
     });
 }
 
+// =====================================================
+// NOTIFICATION SETTINGS
+// =====================================================
 
-// =====================================================
-// SAVE NOTIFICATION PREFERENCES
-// =====================================================
+function loadNotificationSettings() {
+    const settings = getNotificationSettings();
+
+    if (notificationSummary) {
+        notificationSummary.checked = settings.summary;
+    }
+
+    if (notificationFavorites) {
+        notificationFavorites.checked = settings.favorites;
+    }
+
+    if (notificationUpdates) {
+        notificationUpdates.checked = settings.updates;
+    }
+}
 
 if (saveNotificationBtn) {
     saveNotificationBtn.addEventListener("click", function() {
@@ -583,24 +524,15 @@ if (saveNotificationBtn) {
             updates: notificationUpdates.checked
         };
 
-        const saved = saveNotificationSettings(settings);
-
-        if (saved) {
-            if (notificationMessage) {
-                notificationMessage.textContent =
-                    "Notification preferences saved successfully! ✓";
-            }
-
-            alert("Notification preferences saved!");
+        if (saveNotificationSettings(settings)) {
+            notificationMessage.textContent =
+                "Notification preferences saved successfully!";
         } else {
-            if (notificationMessage) {
-                notificationMessage.textContent =
-                    "Unable to save preferences.";
-            }
+            notificationMessage.textContent =
+                "Unable to save preferences.";
         }
     });
 }
-
 
 // =====================================================
 // SAVE GENERATED NOTE
@@ -627,15 +559,13 @@ function saveGeneratedNote(summary, title) {
     saveNotes(notes);
 
     currentSummaryId = note.id;
-
     renderMyNotes();
 
     return note;
 }
 
-
 // =====================================================
-// CONVERT SUMMARY INTO BULLET POINTS
+// SUMMARY BULLET POINTS
 // =====================================================
 
 function getSummaryItems(summary) {
@@ -647,14 +577,13 @@ function getSummaryItems(summary) {
         })
         .filter(Boolean);
 
-    // Remove existing bullet symbols and numbering.
     lines = lines.map(function(line) {
-        return line.replace(/^[-*•●▪◦]\s*/, "")
+        return line
+            .replace(/^[-*•●▪◦]\s*/, "")
             .replace(/^\d+[.)]\s*/, "")
             .trim();
     }).filter(Boolean);
 
-    // If the summary is one paragraph, split it into sentences.
     if (lines.length === 1) {
         const sentences = lines[0].match(/[^.!?]+[.!?]+|[^.!?]+$/g);
 
@@ -668,11 +597,6 @@ function getSummaryItems(summary) {
     return lines;
 }
 
-
-// =====================================================
-// DISPLAY SUMMARY AS LARGE BULLET POINTS
-// =====================================================
-
 function createSummaryList(summary) {
     const list = document.createElement("ul");
 
@@ -680,9 +604,7 @@ function createSummaryList(summary) {
     list.style.paddingLeft = "28px";
     list.style.marginTop = "15px";
 
-    const items = getSummaryItems(summary);
-
-    items.forEach(function(item) {
+    getSummaryItems(summary).forEach(function(item) {
         const li = document.createElement("li");
 
         li.textContent = item;
@@ -697,13 +619,12 @@ function createSummaryList(summary) {
     return list;
 }
 
-
 // =====================================================
-// DISPLAY GENERATED SUMMARY
+// DISPLAY SUMMARY
 // =====================================================
 
 function displaySummary(summary, title) {
-    if (!summaryBox || summary == null || summary === "") {
+    if (!summaryBox || !summary) {
         alert("No summary was returned.");
         return;
     }
@@ -726,7 +647,6 @@ function displaySummary(summary, title) {
 
         favoriteBtn.type = "button";
         favoriteBtn.className = "favorite-btn";
-        favoriteBtn.dataset.noteId = note.id;
         favoriteBtn.textContent = "☆ Add to Favorites";
 
         favoriteBtn.addEventListener("click", function() {
@@ -738,7 +658,6 @@ function displaySummary(summary, title) {
 
     summaryBox.appendChild(card);
 }
-
 
 // =====================================================
 // TOGGLE FAVORITE
@@ -756,7 +675,6 @@ function toggleFavorite(noteId) {
     note.favorite = !note.favorite;
 
     saveNotes(notes);
-
     renderMyNotes();
     renderFavorites();
 
@@ -764,5 +682,353 @@ function toggleFavorite(noteId) {
         const button = summaryBox.querySelector(".favorite-btn");
 
         if (button) {
-            button.textContent = n
-            
+            button.textContent = note.favorite
+                ? "★ Remove from Favorites"
+                : "☆ Add to Favorites";
+        }
+    }
+
+    alert(
+        note.favorite
+            ? "Added to Favorites! ⭐"
+            : "Removed from Favorites."
+    );
+}
+
+// =====================================================
+// CREATE NOTE CARD
+// =====================================================
+
+function createNoteCard(note, showFavoriteButton) {
+    const card = document.createElement("div");
+    card.className = "note-card";
+
+    const icon = document.createElement("div");
+    icon.className = "note-icon";
+    icon.textContent = "📘";
+
+    const content = document.createElement("div");
+
+    const heading = document.createElement("h3");
+    heading.textContent = note.title;
+
+    const date = document.createElement("small");
+    date.textContent = note.date || "";
+
+    const preview = document.createElement("p");
+    const text = String(note.summary);
+
+    preview.textContent = text.substring(0, 140) +
+        (text.length > 140 ? "..." : "");
+
+    const viewBtn = document.createElement("button");
+    viewBtn.type = "button";
+    viewBtn.textContent = "View Note";
+
+    viewBtn.addEventListener("click", function() {
+        showSection("dashboard");
+        currentSummaryId = note.id;
+        displayExistingNote(note);
+    });
+
+    content.appendChild(heading);
+    content.appendChild(date);
+    content.appendChild(preview);
+    content.appendChild(viewBtn);
+
+    if (showFavoriteButton) {
+        const favoriteBtn = document.createElement("button");
+
+        favoriteBtn.type = "button";
+        favoriteBtn.textContent = note.favorite
+            ? "★ Remove Favorite"
+            : "☆ Add Favorite";
+
+        favoriteBtn.addEventListener("click", function() {
+            toggleFavorite(note.id);
+        });
+
+        content.appendChild(favoriteBtn);
+    }
+
+    card.appendChild(icon);
+    card.appendChild(content);
+
+    return card;
+}
+
+// =====================================================
+// DISPLAY EXISTING NOTE
+// =====================================================
+
+function displayExistingNote(note) {
+    if (!summaryBox) return;
+
+    summaryBox.replaceChildren();
+
+    const card = document.createElement("div");
+    card.className = "generated-summary";
+
+    const heading = document.createElement("h3");
+    heading.textContent = note.title;
+
+    card.appendChild(heading);
+    card.appendChild(createSummaryList(note.summary));
+
+    const favoriteBtn = document.createElement("button");
+    favoriteBtn.type = "button";
+    favoriteBtn.className = "favorite-btn";
+
+    favoriteBtn.textContent = note.favorite
+        ? "★ Remove from Favorites"
+        : "☆ Add to Favorites";
+
+    favoriteBtn.addEventListener("click", function() {
+        toggleFavorite(note.id);
+    });
+
+    card.appendChild(favoriteBtn);
+    summaryBox.appendChild(card);
+}
+
+// =====================================================
+// RENDER MY NOTES
+// =====================================================
+
+function renderMyNotes() {
+    if (!recentNotes) return;
+
+    recentNotes.replaceChildren();
+
+    const notes = getSavedNotes();
+
+    if (notes.length === 0) {
+        const message = document.createElement("p");
+        message.textContent =
+            "No notes yet. Generate your first summary!";
+
+        recentNotes.appendChild(message);
+        return;
+    }
+
+    notes.forEach(function(note) {
+        recentNotes.appendChild(createNoteCard(note, true));
+    });
+}
+
+// =====================================================
+// RENDER FAVORITES
+// =====================================================
+
+function renderFavorites() {
+    if (!favoritesGrid) return;
+
+    favoritesGrid.replaceChildren();
+
+    const notes = getSavedNotes().filter(function(note) {
+        return note.favorite === true;
+    });
+
+    if (notes.length === 0) {
+        const message = document.createElement("div");
+        message.className = "note-card";
+
+        const icon = document.createElement("div");
+        icon.className = "note-icon";
+        icon.textContent = "⭐";
+
+        const content = document.createElement("div");
+
+        const heading = document.createElement("h3");
+        heading.textContent = "No Favorites Yet";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent =
+            "Click Add to Favorites on a summary to save it here.";
+
+        content.appendChild(heading);
+        content.appendChild(paragraph);
+
+        message.appendChild(icon);
+        message.appendChild(content);
+
+        favoritesGrid.appendChild(message);
+        return;
+    }
+
+    notes.forEach(function(note) {
+        favoritesGrid.appendChild(createNoteCard(note, true));
+    });
+}
+
+// =====================================================
+// SUMMARIZE PASTED NOTES
+// =====================================================
+
+if (summarizeBtn) {
+    summarizeBtn.addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        const notes = notesInput.value.trim();
+
+        if (!notes) {
+            alert("Please enter your notes first.");
+            return;
+        }
+
+        summarizeBtn.disabled = true;
+        summarizeBtn.textContent = "Generating Summary...";
+
+        summaryBox.textContent =
+            "Please wait while your notes are summarized...";
+
+        try {
+            const response = await fetch(`${API_URL}/summarize`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    notes: notes
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.success === false) {
+                throw new Error(
+                    data.message || "Summary generation failed."
+                );
+            }
+
+            const summary =
+                data.summary ||
+                data.short_summary ||
+                data.detailed_summary ||
+                data.result;
+
+            if (!summary) {
+                throw new Error("The server did not return a summary.");
+            }
+
+            displaySummary(summary, "✨ Your Summary");
+
+        } catch (error) {
+            console.error("Summary Error:", error);
+            summaryBox.textContent = error.message;
+
+        } finally {
+            summarizeBtn.disabled = false;
+            summarizeBtn.textContent = "✨ Generate Summary";
+        }
+    });
+}
+
+// =====================================================
+// FILE SELECTION
+// =====================================================
+
+if (fileInput) {
+    fileInput.addEventListener("change", function() {
+        if (fileInput.files.length > 0) {
+            fileName.textContent = fileInput.files[0].name;
+        } else {
+            fileName.textContent = "No file selected";
+        }
+    });
+}
+
+// =====================================================
+// SUMMARIZE UPLOADED DOCUMENT
+// =====================================================
+
+async function summarizeUploadedFile() {
+    if (!fileInput || !fileInput.files.length) {
+        alert("Please choose a document first!");
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    uploadSummaryBtn.disabled = true;
+    uploadSummaryBtn.textContent = "Generating Summary...";
+
+    summaryBox.textContent = "Reading your document...";
+
+    try {
+        const response = await fetch(`${API_URL}/summarize-file`, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+            throw new Error(
+                data.message || "Unable to summarize this document."
+            );
+        }
+
+        const summary =
+            data.summary ||
+            data.short_summary ||
+            data.detailed_summary ||
+            data.result;
+
+        if (!summary) {
+            throw new Error("The server did not return a summary.");
+        }
+
+        displaySummary(summary, "📄 " + file.name);
+
+    } catch (error) {
+        console.error("Document Upload Error:", error);
+        summaryBox.textContent = error.message;
+
+    } finally {
+        uploadSummaryBtn.disabled = false;
+        uploadSummaryBtn.textContent = "✨ Generate Summary";
+    }
+}
+
+// Make function available to HTML onclick.
+window.summarizeUploadedFile = summarizeUploadedFile;
+
+// =====================================================
+// LOGOUT
+// =====================================================
+
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", function() {
+        if (!confirm("Are you sure you want to logout?")) return;
+
+        if (loginForm) loginForm.reset();
+        if (signupForm) signupForm.reset();
+
+        if (notesInput) notesInput.value = "";
+        if (fileInput) fileInput.value = "";
+        if (fileName) fileName.textContent = "No file selected";
+
+        currentUser = null;
+        currentSummaryId = null;
+
+        if (summaryBox) summaryBox.replaceChildren();
+
+        if (accountMessage) accountMessage.textContent = "";
+        if (notificationMessage) {
+            notificationMessage.textContent = "";
+        }
+
+        showLogin();
+    });
+}
+
+// =====================================================
+// INITIAL PAGE
+// =====================================================
+
+showLogin();
+
