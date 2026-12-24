@@ -1,6 +1,8 @@
+
 // =====================================================
 // NOTENOVA AI - JAVASCRIPT
 // =====================================================
+
 const API_URL = "https://notenovaaiwebsite.onrender.com";
 
 // =====================================================
@@ -44,6 +46,51 @@ const fileInput = document.getElementById("fileInput");
 const fileName = document.getElementById("fileName");
 const uploadSummaryBtn = document.getElementById("uploadSummaryBtn");
 
+const recentNotes = document.getElementById("recentNotes");
+const favoritesGrid = document.querySelector(
+    "#favoritesSection .recent-grid"
+);
+
+
+// =====================================================
+// USER AND LOCAL STORAGE
+// =====================================================
+
+let currentUser = null;
+let currentSummaryId = null;
+
+function getStorageKey() {
+    if (!currentUser) return null;
+
+    return "notenova_notes_" + currentUser.email.toLowerCase();
+}
+
+function getSavedNotes() {
+    const key = getStorageKey();
+
+    if (!key) return [];
+
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch (error) {
+        console.error("Storage Error:", error);
+        return [];
+    }
+}
+
+function saveNotes(notes) {
+    const key = getStorageKey();
+
+    if (!key) return;
+
+    try {
+        localStorage.setItem(key, JSON.stringify(notes));
+    } catch (error) {
+        console.error("Could not save notes:", error);
+        alert("Unable to save notes in this browser.");
+    }
+}
+
 
 // =====================================================
 // SHOW LOGIN
@@ -77,23 +124,28 @@ function showSignup() {
 // SHOW DASHBOARD
 // =====================================================
 
-function showDashboard(name) {
+function showDashboard(name, email) {
     loginPage.classList.add("hidden");
     signupPage.classList.add("hidden");
     dashboardPage.classList.remove("hidden");
 
-    const displayName = name || "User";
+    currentUser = {
+        name: name || "User",
+        email: email || ""
+    };
 
     if (userName) {
-        userName.textContent = displayName;
+        userName.textContent = currentUser.name;
     }
 
     if (avatar) {
         avatar.textContent =
-            displayName.charAt(0).toUpperCase();
+            currentUser.name.charAt(0).toUpperCase();
     }
 
-    // IMPORTANT: Display the Dashboard section after login.
+    renderMyNotes();
+    renderFavorites();
+
     showSection("dashboard");
 }
 
@@ -174,7 +226,7 @@ if (signupForm) {
 
             alert("Account created successfully!");
 
-            showDashboard(name);
+            showDashboard(name, email);
 
         } catch (error) {
             console.error("Register Error:", error);
@@ -234,7 +286,7 @@ if (loginForm) {
                 data.name ||
                 "User";
 
-            showDashboard(name);
+            showDashboard(name, email);
 
         } catch (error) {
             console.error("Login Error:", error);
@@ -248,7 +300,6 @@ if (loginForm) {
 
 // =====================================================
 // SIDEBAR MENU
-// FIXED: Uses .open, matching your existing CSS
 // =====================================================
 
 if (menuBtn && sidebar) {
@@ -287,22 +338,16 @@ const sectionInfo = {
 };
 
 function showSection(sectionName) {
-    if (!sections[sectionName]) {
-        console.error("Section not found:", sectionName);
-        return;
-    }
+    if (!sections[sectionName]) return;
 
-    // Hide all sections.
     Object.values(sections).forEach(function(section) {
         if (section) {
             section.style.display = "none";
         }
     });
 
-    // Show the selected section.
     sections[sectionName].style.display = "block";
 
-    // Highlight the selected navigation link.
     navLinks.forEach(function(link) {
         link.classList.toggle(
             "active",
@@ -310,13 +355,19 @@ function showSection(sectionName) {
         );
     });
 
-    // Update page heading and subtitle.
     if (pageTitle && pageSubtitle) {
         pageTitle.textContent = sectionInfo[sectionName].title;
         pageSubtitle.textContent = sectionInfo[sectionName].subtitle;
     }
 
-    // Close sidebar on smaller screens after selecting a section.
+    if (sectionName === "notes") {
+        renderMyNotes();
+    }
+
+    if (sectionName === "favorites") {
+        renderFavorites();
+    }
+
     if (window.innerWidth <= 768 && sidebar) {
         sidebar.classList.remove("open");
         dashboardPage.classList.remove("sidebar-open");
@@ -332,7 +383,39 @@ navLinks.forEach(function(link) {
 
 
 // =====================================================
-// SHOW GENERATED SUMMARY SAFELY
+// SAVE GENERATED NOTE
+// =====================================================
+
+function saveGeneratedNote(summary, title) {
+    if (!currentUser) {
+        alert("Please log in first.");
+        return null;
+    }
+
+    const notes = getSavedNotes();
+
+    const note = {
+        id: Date.now().toString() + Math.random().toString(36).slice(2),
+        title: title,
+        summary: String(summary),
+        favorite: false,
+        date: new Date().toLocaleString()
+    };
+
+    notes.unshift(note);
+
+    saveNotes(notes);
+
+    currentSummaryId = note.id;
+
+    renderMyNotes();
+
+    return note;
+}
+
+
+// =====================================================
+// DISPLAY GENERATED SUMMARY
 // =====================================================
 
 function displaySummary(summary, title) {
@@ -340,6 +423,8 @@ function displaySummary(summary, title) {
         alert("No summary was returned.");
         return;
     }
+
+    const note = saveGeneratedNote(summary, title);
 
     summaryBox.replaceChildren();
 
@@ -355,7 +440,237 @@ function displaySummary(summary, title) {
 
     card.appendChild(heading);
     card.appendChild(paragraph);
+
+    if (note) {
+        const favoriteBtn = document.createElement("button");
+        favoriteBtn.type = "button";
+        favoriteBtn.className = "favorite-btn";
+        favoriteBtn.dataset.noteId = note.id;
+
+        favoriteBtn.textContent = "☆ Add to Favorites";
+
+        favoriteBtn.addEventListener("click", function() {
+            toggleFavorite(note.id);
+        });
+
+        card.appendChild(favoriteBtn);
+    }
+
     summaryBox.appendChild(card);
+}
+
+
+// =====================================================
+// TOGGLE FAVORITE
+// =====================================================
+
+function toggleFavorite(noteId) {
+    const notes = getSavedNotes();
+
+    const note = notes.find(function(item) {
+        return item.id === noteId;
+    });
+
+    if (!note) return;
+
+    note.favorite = !note.favorite;
+
+    saveNotes(notes);
+
+    renderMyNotes();
+    renderFavorites();
+
+    if (currentSummaryId === noteId && summaryBox) {
+        const button = summaryBox.querySelector(".favorite-btn");
+
+        if (button) {
+            button.textContent = note.favorite
+                ? "★ Remove from Favorites"
+                : "☆ Add to Favorites";
+        }
+    }
+
+    alert(
+        note.favorite
+            ? "Added to Favorites! ⭐"
+            : "Removed from Favorites."
+    );
+}
+
+
+// =====================================================
+// CREATE NOTE CARD
+// =====================================================
+
+function createNoteCard(note, showFavoriteButton) {
+    const card = document.createElement("div");
+    card.className = "note-card";
+
+    const icon = document.createElement("div");
+    icon.className = "note-icon";
+    icon.textContent = "📘";
+
+    const content = document.createElement("div");
+
+    const heading = document.createElement("h3");
+    heading.textContent = note.title;
+
+    const date = document.createElement("small");
+    date.textContent = note.date || "";
+
+    const preview = document.createElement("p");
+    preview.textContent =
+        note.summary.substring(0, 140) +
+        (note.summary.length > 140 ? "..." : "");
+
+    const viewBtn = document.createElement("button");
+    viewBtn.type = "button";
+    viewBtn.textContent = "View Note";
+
+    viewBtn.addEventListener("click", function() {
+        showSection("dashboard");
+        currentSummaryId = note.id;
+
+        displayExistingNote(note);
+    });
+
+    content.appendChild(heading);
+    content.appendChild(date);
+    content.appendChild(preview);
+    content.appendChild(viewBtn);
+
+    if (showFavoriteButton) {
+        const favoriteBtn = document.createElement("button");
+        favoriteBtn.type = "button";
+
+        favoriteBtn.textContent = note.favorite
+            ? "★ Remove Favorite"
+            : "☆ Add Favorite";
+
+        favoriteBtn.addEventListener("click", function() {
+            toggleFavorite(note.id);
+        });
+
+        content.appendChild(favoriteBtn);
+    }
+
+    card.appendChild(icon);
+    card.appendChild(content);
+
+    return card;
+}
+
+
+// =====================================================
+// DISPLAY AN EXISTING NOTE
+// =====================================================
+
+function displayExistingNote(note) {
+    if (!summaryBox) return;
+
+    summaryBox.replaceChildren();
+
+    const card = document.createElement("div");
+    card.className = "generated-summary";
+
+    const heading = document.createElement("h3");
+    heading.textContent = note.title;
+
+    const paragraph = document.createElement("p");
+    paragraph.style.whiteSpace = "pre-wrap";
+    paragraph.textContent = note.summary;
+
+    const favoriteBtn = document.createElement("button");
+    favoriteBtn.type = "button";
+    favoriteBtn.className = "favorite-btn";
+
+    favoriteBtn.textContent = note.favorite
+        ? "★ Remove from Favorites"
+        : "☆ Add to Favorites";
+
+    favoriteBtn.addEventListener("click", function() {
+        toggleFavorite(note.id);
+    });
+
+    card.appendChild(heading);
+    card.appendChild(paragraph);
+    card.appendChild(favoriteBtn);
+
+    summaryBox.appendChild(card);
+}
+
+
+// =====================================================
+// RENDER MY NOTES
+// =====================================================
+
+function renderMyNotes() {
+    if (!recentNotes) return;
+
+    recentNotes.replaceChildren();
+
+    const notes = getSavedNotes();
+
+    if (notes.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "No notes yet. Generate your first summary!";
+        recentNotes.appendChild(message);
+        return;
+    }
+
+    notes.forEach(function(note) {
+        recentNotes.appendChild(
+            createNoteCard(note, true)
+        );
+    });
+}
+
+
+// =====================================================
+// RENDER FAVORITES
+// =====================================================
+
+function renderFavorites() {
+    if (!favoritesGrid) return;
+
+    favoritesGrid.replaceChildren();
+
+    const notes = getSavedNotes().filter(function(note) {
+        return note.favorite === true;
+    });
+
+    if (notes.length === 0) {
+        const message = document.createElement("div");
+        message.className = "note-card";
+
+        const icon = document.createElement("div");
+        icon.className = "note-icon";
+        icon.textContent = "⭐";
+
+        const content = document.createElement("div");
+
+        const heading = document.createElement("h3");
+        heading.textContent = "No Favorites Yet";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent =
+            "Click Add to Favorites on a summary to save it here.";
+
+        content.appendChild(heading);
+        content.appendChild(paragraph);
+
+        message.appendChild(icon);
+        message.appendChild(content);
+
+        favoritesGrid.appendChild(message);
+        return;
+    }
+
+    notes.forEach(function(note) {
+        favoritesGrid.appendChild(
+            createNoteCard(note, true)
+        );
+    });
 }
 
 
@@ -377,7 +692,8 @@ if (summarizeBtn) {
         summarizeBtn.disabled = true;
         summarizeBtn.textContent = "Generating Summary...";
 
-        summaryBox.textContent = "Please wait while your notes are summarized...";
+        summaryBox.textContent =
+            "Please wait while your notes are summarized...";
 
         try {
             const response = await fetch(`${API_URL}/summarize`, {
@@ -492,6 +808,10 @@ async function summarizeUploadedFile() {
 }
 
 
+// Make upload function available to the HTML button.
+window.summarizeUploadedFile = summarizeUploadedFile;
+
+
 // =====================================================
 // LOGOUT
 // =====================================================
@@ -505,6 +825,11 @@ if (logoutBtn) {
             notesInput.value = "";
             fileInput.value = "";
             fileName.textContent = "No file selected";
+
+            currentUser = null;
+            currentSummaryId = null;
+
+            summaryBox.replaceChildren();
 
             showLogin();
         }
