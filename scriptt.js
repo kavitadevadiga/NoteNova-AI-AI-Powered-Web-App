@@ -1,8 +1,7 @@
 // =====================================================
 // NOTENOVA AI - JAVASCRIPT
 // =====================================================
-
-const API_URL ="https://notenovaawebsite.onrender.com";
+const API_URL = "https://notenovaaiwebsite.onrender.com";
 
 // =====================================================
 // PAGE ELEMENTS
