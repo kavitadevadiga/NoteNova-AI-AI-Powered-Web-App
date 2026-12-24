@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -62,16 +63,16 @@ def home():
 @app.route("/register", methods=["POST"])
 def register():
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
 
     name = data.get("name", "").strip()
-    email = data.get("email", "").strip()
+    email = data.get("email", "").strip().lower()
     password = data.get("password", "")
 
     if not name or not email or not password:
         return jsonify({
             "success": False,
-            "message": "Username and password are required"
+            "message": "Name, email and password are required."
         }), 400
 
     conn = get_db()
@@ -85,7 +86,7 @@ def register():
         if existing_user:
             return jsonify({
                 "success": False,
-                "message": "Account already exists"
+                "message": "Account already exists."
             }), 409
 
         hashed_password = generate_password_hash(password)
@@ -100,7 +101,15 @@ def register():
         return jsonify({
             "success": True,
             "message": "Account created successfully!"
-        })
+        }), 201
+
+    except Exception as e:
+        print("REGISTER ERROR:", e)
+
+        return jsonify({
+            "success": False,
+            "message": "Registration failed."
+        }), 500
 
     finally:
         conn.close()
@@ -113,15 +122,15 @@ def register():
 @app.route("/login", methods=["POST"])
 def login():
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
 
-    email = data.get("email", "").strip()
+    email = data.get("email", "").strip().lower()
     password = data.get("password", "")
 
     if not email or not password:
         return jsonify({
             "success": False,
-            "message": "Email and password are required"
+            "message": "Email and password are required."
         }), 400
 
     conn = get_db()
@@ -131,19 +140,21 @@ def login():
             "SELECT * FROM users WHERE email = ?",
             (email,)
         ).fetchone()
+
     finally:
         conn.close()
 
-if user and check_password_hash(user["password"], password):
-    return jsonify({
-        "success": True,
-        "message": "Login successful",
-        "user": {
-            "name": user["name"],
-            "email": user["email"]
-        }
-    }), 200
-else:
+    if user and check_password_hash(user["password"], password):
+
+        return jsonify({
+            "success": True,
+            "message": "Login successful",
+            "user": {
+                "name": user["name"],
+                "email": user["email"]
+            }
+        }), 200
+
     return jsonify({
         "success": False,
         "message": "Invalid email or password. Please register first or check your credentials."
@@ -152,23 +163,23 @@ else:
 
 # =====================================================
 # LOCAL NOTE SUMMARIZER
-# ORIGINAL SUMMARIZATION LOGIC PRESERVED
 # =====================================================
 
 def summarize_notes(notes):
 
-    # Clean extra spaces
     notes = re.sub(r'\s+', ' ', notes).strip()
 
-    # Split notes into sentences
     sentences = re.split(r'(?<=[.!?])\s+', notes)
 
-    sentences = [s.strip() for s in sentences if s.strip()]
+    sentences = [
+        sentence.strip()
+        for sentence in sentences
+        if sentence.strip()
+    ]
 
     if not sentences:
         return "No meaningful text found."
 
-    # Common words to ignore
     stop_words = {
         "the", "is", "are", "was", "were", "a", "an", "and",
         "or", "of", "to", "in", "on", "for", "with", "by",
@@ -187,7 +198,6 @@ def summarize_notes(notes):
 
     word_frequency = Counter(useful_words)
 
-    # Score each sentence
     scored_sentences = []
 
     for index, sentence in enumerate(sentences):
@@ -207,7 +217,6 @@ def summarize_notes(notes):
             (score, index, sentence)
         )
 
-    # Select important sentences
     ranked = sorted(
         scored_sentences,
         reverse=True
@@ -227,23 +236,22 @@ def summarize_notes(notes):
         item[2] for item in selected
     )
 
-    # Detailed summary
     detailed_summary = " ".join(sentences)
 
-    # Key points
     key_points = []
 
     for sentence in selected:
         key_points.append(sentence[2])
 
-    # Limit very long detailed text
     if len(detailed_summary) > 5000:
         detailed_summary = detailed_summary[:5000] + "..."
 
     result = "SHORT SUMMARY:\n"
-    result +=short_summary+ "\n\n"
+    result += short_summary + "\n\n"
+
     result += "DETAILED SUMMARY:\n"
     result += detailed_summary + "\n\n"
+
     result += "IMPORTANT KEY POINTS:\n"
 
     for point in key_points:
@@ -259,14 +267,14 @@ def summarize_notes(notes):
 @app.route("/summarize", methods=["POST"])
 def summarize():
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
 
     notes = data.get("notes", "").strip()
 
     if not notes:
         return jsonify({
             "success": False,
-            "message": "No notes provided"
+            "message": "No notes provided."
         }), 400
 
     try:
@@ -275,7 +283,7 @@ def summarize():
         return jsonify({
             "success": True,
             "summary": summary
-        })
+        }), 200
 
     except Exception as e:
         print("SUMMARY ERROR:", e)
@@ -337,7 +345,7 @@ def summarize_file():
                 for paragraph in document.paragraphs
             )
 
-        # Old DOC format is not supported directly
+        # DOC format is not supported directly
         elif filename.endswith(".doc"):
 
             return jsonify({
@@ -361,13 +369,12 @@ def summarize_file():
                 )
             }), 400
 
-        # Use the original summarization function
         summary = summarize_notes(notes)
 
         return jsonify({
             "success": True,
             "summary": summary
-        })
+        }), 200
 
     except Exception as e:
 
@@ -381,7 +388,6 @@ def summarize_file():
 
 # =====================================================
 # START SERVER
-# THIS MUST BE AT THE VERY BOTTOM
 # =====================================================
 
 create_database()
@@ -390,5 +396,5 @@ if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=5000,
-        debug=True
+        debug=False
     )
