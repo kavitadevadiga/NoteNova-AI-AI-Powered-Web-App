@@ -1,14 +1,11 @@
-/                           
+
 // =====================================================
 // NOTENOVA AI - COMPLETE JAVASCRIPT
 // =====================================================
 
 const API_URL = "https://notenovaaiwebsite.onrender.com";
 
-// =====================================================
-// PAGE ELEMENTS
-// =====================================================
-
+// HTML ELEMENTS
 const loginPage = document.getElementById("loginPage");
 const signupPage = document.getElementById("signupPage");
 const dashboardPage = document.getElementById("dashboardPage");
@@ -16,27 +13,13 @@ const dashboardPage = document.getElementById("dashboardPage");
 const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
 
-const showSignupBtn = document.getElementById("showSignup");
-const showLoginBtn = document.getElementById("showLogin");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
 
-const userName = document.getElementById("userName");
-const avatar = document.getElementById("avatar");
-
-const menuBtn = document.getElementById("menuBtn");
-const sidebar = document.getElementById("sidebar");
-const logoutBtn = document.getElementById("logoutBtn");
-
-const pageTitle = document.getElementById("pageTitle");
-const pageSubtitle = document.getElementById("pageSubtitle");
-
-const navLinks = document.querySelectorAll(".nav-link");
-
-const sections = {
-    dashboard: document.getElementById("dashboardSection"),
-    notes: document.getElementById("notesSection"),
-    favorites: document.getElementById("favoritesSection"),
-    settings: document.getElementById("settingsSection")
-};
+const signupName = document.getElementById("signupName");
+const signupEmail = document.getElementById("signupEmail");
+const signupPassword = document.getElementById("signupPassword");
+const confirmPassword = document.getElementById("confirmPassword");
 
 const notesInput = document.getElementById("notesInput");
 const summarizeBtn = document.getElementById("summarizeBtn");
@@ -48,218 +31,71 @@ const uploadSummaryBtn = document.getElementById("uploadSummaryBtn");
 
 const recentNotes = document.getElementById("recentNotes");
 
-const favoritesGrid = document.querySelector(
-    "#favoritesSection .recent-grid"
-);
-
-const accountForm = document.getElementById("accountForm");
-const accountName = document.getElementById("accountName");
-const accountEmail = document.getElementById("accountEmail");
-const accountMessage = document.getElementById("accountMessage");
-
-const notificationSummary = document.getElementById("notificationSummary");
-const notificationFavorites = document.getElementById("notificationFavorites");
-const notificationUpdates = document.getElementById("notificationUpdates");
-const saveNotificationBtn = document.getElementById("saveNotificationBtn");
-const notificationMessage = document.getElementById("notificationMessage");
-
-// =====================================================
-// CURRENT USER
-// =====================================================
-
 let currentUser = null;
-let currentSummaryId = null;
-
-// =====================================================
-// LOCAL STORAGE
-// =====================================================
-
-function getStorageKey(type) {
-    if (!currentUser) return null;
-
-    return "notenova_" + type + "_" +
-        currentUser.email.toLowerCase();
-}
-
-function getSavedNotes() {
-    const key = getStorageKey("notes");
-    if (!key) return [];
-
-    try {
-        return JSON.parse(localStorage.getItem(key)) || [];
-    } catch (error) {
-        console.error("Notes error:", error);
-        return [];
-    }
-}
-
-function saveNotes(notes) {
-    const key = getStorageKey("notes");
-    if (!key) return;
-
-    try {
-        localStorage.setItem(key, JSON.stringify(notes));
-    } catch (error) {
-        console.error("Save notes error:", error);
-        alert("Unable to save notes in this browser.");
-    }
-}
-
-// =====================================================
-// ACCOUNT STORAGE
-// =====================================================
-
-function getAccountName(defaultName) {
-    const key = getStorageKey("account");
-    if (!key) return defaultName;
-
-    return localStorage.getItem(key) || defaultName;
-}
-
-function saveAccountName(name) {
-    const key = getStorageKey("account");
-    if (!key) return false;
-
-    try {
-        localStorage.setItem(key, name);
-        return true;
-    } catch (error) {
-        console.error(error);
-        return false;
-    }
-}
-
-// =====================================================
-// NOTIFICATION STORAGE
-// =====================================================
-
-function getNotificationSettings() {
-    const defaults = {
-        summary: true,
-        favorites: true,
-        updates: false
-    };
-
-    const key = getStorageKey("notifications");
-    if (!key) return defaults;
-
-    try {
-        return {
-            ...defaults,
-            ...(JSON.parse(localStorage.getItem(key)) || {})
-        };
-    } catch (error) {
-        console.error(error);
-        return defaults;
-    }
-}
-
-function saveNotificationSettings(settings) {
-    const key = getStorageKey("notifications");
-    if (!key) return false;
-
-    try {
-        localStorage.setItem(key, JSON.stringify(settings));
-        return true;
-    } catch (error) {
-        console.error(error);
-        return false;
-    }
-}
+let currentSummary = "";
+let currentSummaryTitle = "";
 
 // =====================================================
 // PAGE NAVIGATION
 // =====================================================
 
-function showLogin() {
-    loginPage.classList.remove("hidden");
-    signupPage.classList.add("hidden");
-    dashboardPage.classList.add("hidden");
-
-    if (sidebar) sidebar.classList.remove("open");
-    dashboardPage.classList.remove("sidebar-open");
+function showLoginPage() {
+    loginPage.style.display = "block";
+    signupPage.style.display = "none";
+    dashboardPage.style.display = "none";
 }
 
-function showSignup() {
-    loginPage.classList.add("hidden");
-    signupPage.classList.remove("hidden");
-    dashboardPage.classList.add("hidden");
+function showSignupPage() {
+    loginPage.style.display = "none";
+    signupPage.style.display = "block";
+    dashboardPage.style.display = "none";
 }
 
-function showDashboard(name, email) {
-    currentUser = {
-        name: name || "User",
-        email: email || ""
-    };
-
-    loginPage.classList.add("hidden");
-    signupPage.classList.add("hidden");
-    dashboardPage.classList.remove("hidden");
-
-    loadAccountDetails();
-    loadNotificationSettings();
-
-    renderMyNotes();
-    renderFavorites();
-
-    showSection("dashboard");
+function showDashboard() {
+    loginPage.style.display = "none";
+    signupPage.style.display = "none";
+    dashboardPage.style.display = "block";
 }
 
-// =====================================================
-// LOGIN AND SIGNUP LINKS
-// =====================================================
+const showSignupLink = document.getElementById("showSignup");
+const showLoginLink = document.getElementById("showLogin");
 
-if (showSignupBtn) {
-    showSignupBtn.addEventListener("click", function(event) {
-        event.preventDefault();
-        showSignup();
+if (showSignupLink) {
+    showSignupLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        showSignupPage();
     });
 }
 
-if (showLoginBtn) {
-    showLoginBtn.addEventListener("click", function(event) {
-        event.preventDefault();
-        showLogin();
+if (showLoginLink) {
+    showLoginLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        showLoginPage();
     });
 }
 
 // =====================================================
-// REGISTER ACCOUNT
+// SIGNUP
 // =====================================================
 
 if (signupForm) {
-    signupForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+    signupForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-        const name = document.getElementById("signupName").value.trim();
-        const email = document.getElementById("signupEmail").value.trim();
-        const password = document.getElementById("signupPassword").value;
-        const confirmPassword =
-            document.getElementById("confirmPassword").value;
+        const name = signupName.value.trim();
+        const email = signupEmail.value.trim();
+        const password = signupPassword.value;
+        const confirm = confirmPassword.value;
 
-        if (!name || !email || !password || !confirmPassword) {
-            alert("Please fill in all fields.");
+        if (!name || !email || !password || !confirm) {
+            alert("Please fill all fields.");
             return;
         }
 
-        if (password !== confirmPassword) {
+        if (password !== confirm) {
             alert("Passwords do not match.");
             return;
         }
-
-        const submitButton = signupForm.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (!submitButton) {
-            alert("Create Account button not found.");
-            return;
-        }
-
-        const originalText = submitButton.textContent;
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Creating Account...";
 
         try {
             const response = await fetch(`${API_URL}/register`, {
@@ -276,27 +112,20 @@ if (signupForm) {
 
             const data = await response.json();
 
-            if (!response.ok || !data.success) {
-                alert(data.message || "Account creation failed.");
+            if (!response.ok) {
+                alert(data.message || data.error || "Registration failed.");
                 return;
             }
 
-            alert("Account created successfully!");
-
+            alert(data.message || "Account created successfully!");
             signupForm.reset();
-            showDashboard(name, email);
+            showLoginPage();
 
         } catch (error) {
-            console.error("Registration Error:", error);
-            alert("Cannot connect to backend. Please try again.");
-
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = originalText;
+            console.error(error);
+            alert("Unable to connect to the server.");
         }
     });
-} else {
-    console.error("Signup form not found!");
 }
 
 // =====================================================
@@ -304,25 +133,16 @@ if (signupForm) {
 // =====================================================
 
 if (loginForm) {
-    loginForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+    loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
+        const email = loginEmail.value.trim();
+        const password = loginPassword.value;
 
         if (!email || !password) {
             alert("Please enter email and password.");
             return;
         }
-
-        const submitButton = loginForm.querySelector(
-            'button[type="submit"]'
-        );
-
-        const originalText = submitButton.textContent;
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Logging in...";
 
         try {
             const response = await fetch(`${API_URL}/login`, {
@@ -338,285 +158,74 @@ if (loginForm) {
 
             const data = await response.json();
 
-            if (!response.ok || !data.success) {
-                alert(data.message || "Invalid email or password.");
+            if (!response.ok) {
+                alert(data.message || data.error || "Invalid login details.");
                 return;
             }
 
-            const name =
-                (data.user && data.user.name) ||
-                data.name ||
-                "User";
+            currentUser = {
+                name: data.name || email.split("@")[0],
+                email: email
+            };
 
-            showDashboard(name, email);
+            localStorage.setItem("notenovaUser", JSON.stringify(currentUser));
+
+            showDashboard();
+            loadUserData();
+
+            alert("Login successful!");
 
         } catch (error) {
-            console.error("Login Error:", error);
-            alert("Cannot connect to Flask backend.");
-
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = originalText;
+            console.error(error);
+            alert("Unable to connect to the server.");
         }
     });
 }
 
 // =====================================================
-// SIDEBAR
+// LOCAL STORAGE
 // =====================================================
 
-if (menuBtn && sidebar) {
-    menuBtn.addEventListener("click", function() {
-        sidebar.classList.toggle("open");
+function getNotes() {
+    return JSON.parse(
+        localStorage.getItem("notenova_notes_" + currentUser.email) || "[]"
+    );
+}
 
-        dashboardPage.classList.toggle(
-            "sidebar-open",
-            sidebar.classList.contains("open")
-        );
+function saveNotes(notes) {
+    localStorage.setItem(
+        "notenova_notes_" + currentUser.email,
+        JSON.stringify(notes)
+    );
+}
+
+function getFavorites() {
+    return JSON.parse(
+        localStorage.getItem("notenova_favorites_" + currentUser.email) || "[]"
+    );
+}
+
+function saveFavorites(favorites) {
+    localStorage.setItem(
+        "notenova_favorites_" + currentUser.email,
+        JSON.stringify(favorites)
+    );
+}
+
+// =====================================================
+// SAFE TEXT DISPLAY
+// =====================================================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
     });
-}
-
-// =====================================================
-// DASHBOARD NAVIGATION
-// =====================================================
-
-const sectionInfo = {
-    dashboard: {
-        title: "Dashboard",
-        subtitle: "Welcome back to NoteNova AI 👋"
-    },
-    notes: {
-        title: "My Notes",
-        subtitle: "View and manage your notes."
-    },
-    favorites: {
-        title: "Favorites",
-        subtitle: "Your favorite notes and summaries."
-    },
-    settings: {
-        title: "Settings",
-        subtitle: "Manage your NoteNova AI preferences."
-    }
-};
-
-function showSection(sectionName) {
-    if (!sections[sectionName]) return;
-
-    Object.values(sections).forEach(function(section) {
-        if (section) section.style.display = "none";
-    });
-
-    sections[sectionName].style.display = "block";
-
-    navLinks.forEach(function(link) {
-        link.classList.toggle(
-            "active",
-            link.dataset.section === sectionName
-        );
-    });
-
-    if (pageTitle && pageSubtitle) {
-        pageTitle.textContent = sectionInfo[sectionName].title;
-        pageSubtitle.textContent = sectionInfo[sectionName].subtitle;
-    }
-
-    if (sectionName === "notes") renderMyNotes();
-    if (sectionName === "favorites") renderFavorites();
-
-    if (sectionName === "settings") {
-        loadAccountDetails();
-        loadNotificationSettings();
-    }
-
-    if (window.innerWidth <= 768 && sidebar) {
-        sidebar.classList.remove("open");
-        dashboardPage.classList.remove("sidebar-open");
-    }
-}
-
-navLinks.forEach(function(link) {
-    link.addEventListener("click", function(event) {
-        event.preventDefault();
-        showSection(link.dataset.section);
-    });
-});
-
-// =====================================================
-// ACCOUNT DETAILS
-// =====================================================
-
-function loadAccountDetails() {
-    if (!currentUser) return;
-
-    const savedName = getAccountName(currentUser.name);
-    currentUser.name = savedName;
-
-    if (accountName) accountName.value = savedName;
-    if (accountEmail) accountEmail.value = currentUser.email;
-    if (userName) userName.textContent = savedName;
-
-    if (avatar) {
-        avatar.textContent = savedName.charAt(0).toUpperCase();
-    }
-}
-
-if (accountForm) {
-    accountForm.addEventListener("submit", function(event) {
-        event.preventDefault();
-
-        if (!currentUser) {
-            alert("Please log in first.");
-            return;
-        }
-
-        const newName = accountName.value.trim();
-
-        if (!newName) {
-            alert("Please enter your name.");
-            return;
-        }
-
-        if (!saveAccountName(newName)) {
-            accountMessage.textContent = "Unable to save account details.";
-            return;
-        }
-
-        currentUser.name = newName;
-        loadAccountDetails();
-
-        if (accountMessage) {
-            accountMessage.textContent =
-                "Account name updated successfully!";
-        }
-    });
-}
-
-// =====================================================
-// NOTIFICATION SETTINGS
-// =====================================================
-
-function loadNotificationSettings() {
-    const settings = getNotificationSettings();
-
-    if (notificationSummary) {
-        notificationSummary.checked = settings.summary;
-    }
-
-    if (notificationFavorites) {
-        notificationFavorites.checked = settings.favorites;
-    }
-
-    if (notificationUpdates) {
-        notificationUpdates.checked = settings.updates;
-    }
-}
-
-if (saveNotificationBtn) {
-    saveNotificationBtn.addEventListener("click", function() {
-        if (!currentUser) {
-            alert("Please log in first.");
-            return;
-        }
-
-        const settings = {
-            summary: notificationSummary.checked,
-            favorites: notificationFavorites.checked,
-            updates: notificationUpdates.checked
-        };
-
-        if (saveNotificationSettings(settings)) {
-            notificationMessage.textContent =
-                "Notification preferences saved successfully!";
-        } else {
-            notificationMessage.textContent =
-                "Unable to save preferences.";
-        }
-    });
-}
-
-// =====================================================
-// SAVE GENERATED NOTE
-// =====================================================
-
-function saveGeneratedNote(summary, title) {
-    if (!currentUser) {
-        alert("Please log in first.");
-        return null;
-    }
-
-    const notes = getSavedNotes();
-
-    const note = {
-        id: Date.now().toString() +
-            Math.random().toString(36).slice(2),
-        title: title,
-        summary: String(summary),
-        favorite: false,
-        date: new Date().toLocaleString()
-    };
-
-    notes.unshift(note);
-    saveNotes(notes);
-
-    currentSummaryId = note.id;
-    renderMyNotes();
-
-    return note;
-}
-
-// =====================================================
-// SUMMARY BULLET POINTS
-// =====================================================
-
-function getSummaryItems(summary) {
-    let lines = String(summary)
-        .replace(/\r/g, "")
-        .split("\n")
-        .map(function(line) {
-            return line.trim();
-        })
-        .filter(Boolean);
-
-    lines = lines.map(function(line) {
-        return line
-            .replace(/^[-*•●▪◦]\s*/, "")
-            .replace(/^\d+[.)]\s*/, "")
-            .trim();
-    }).filter(Boolean);
-
-    if (lines.length === 1) {
-        const sentences = lines[0].match(/[^.!?]+[.!?]+|[^.!?]+$/g);
-
-        if (sentences && sentences.length > 1) {
-            lines = sentences.map(function(sentence) {
-                return sentence.trim();
-            }).filter(Boolean);
-        }
-    }
-
-    return lines;
-}
-
-function createSummaryList(summary) {
-    const list = document.createElement("ul");
-
-    list.style.listStyleType = "disc";
-    list.style.paddingLeft = "28px";
-    list.style.marginTop = "15px";
-
-    getSummaryItems(summary).forEach(function(item) {
-        const li = document.createElement("li");
-
-        li.textContent = item;
-        li.style.fontSize = "18px";
-        li.style.lineHeight = "1.8";
-        li.style.marginBottom = "12px";
-        li.style.paddingLeft = "5px";
-
-        list.appendChild(li);
-    });
-
-    return list;
 }
 
 // =====================================================
@@ -624,263 +233,35 @@ function createSummaryList(summary) {
 // =====================================================
 
 function displaySummary(summary, title) {
-    if (!summaryBox || !summary) {
-        alert("No summary was returned.");
-        return;
-    }
+    currentSummary = summary;
+    currentSummaryTitle = title;
 
-    const note = saveGeneratedNote(summary, title);
+    summaryBox.innerHTML = `
+        <h3>Short Summary</h3>
+        <p>${escapeHTML(summary)}</p>
+        <button type="button" id="saveNoteBtn">Save Note</button>
+        <button type="button" id="favoriteBtn">Add to Favorites</button>
+    `;
 
-    summaryBox.replaceChildren();
-
-    const card = document.createElement("div");
-    card.className = "generated-summary";
-
-    const heading = document.createElement("h3");
-    heading.textContent = title;
-
-    card.appendChild(heading);
-    card.appendChild(createSummaryList(summary));
-
-    if (note) {
-        const favoriteBtn = document.createElement("button");
-
-        favoriteBtn.type = "button";
-        favoriteBtn.className = "favorite-btn";
-        favoriteBtn.textContent = "☆ Add to Favorites";
-
-        favoriteBtn.addEventListener("click", function() {
-            toggleFavorite(note.id);
-        });
-
-        card.appendChild(favoriteBtn);
-    }
-
-    summaryBox.appendChild(card);
+    document.getElementById("saveNoteBtn").addEventListener("click", saveNote);
+    document.getElementById("favoriteBtn").addEventListener("click", addFavorite);
 }
 
 // =====================================================
-// TOGGLE FAVORITE
-// =====================================================
-
-function toggleFavorite(noteId) {
-    const notes = getSavedNotes();
-
-    const note = notes.find(function(item) {
-        return item.id === noteId;
-    });
-
-    if (!note) return;
-
-    note.favorite = !note.favorite;
-
-    saveNotes(notes);
-    renderMyNotes();
-    renderFavorites();
-
-    if (currentSummaryId === noteId && summaryBox) {
-        const button = summaryBox.querySelector(".favorite-btn");
-
-        if (button) {
-            button.textContent = note.favorite
-                ? "★ Remove from Favorites"
-                : "☆ Add to Favorites";
-        }
-    }
-
-    alert(
-        note.favorite
-            ? "Added to Favorites! ⭐"
-            : "Removed from Favorites."
-    );
-}
-
-// =====================================================
-// CREATE NOTE CARD
-// =====================================================
-
-function createNoteCard(note, showFavoriteButton) {
-    const card = document.createElement("div");
-    card.className = "note-card";
-
-    const icon = document.createElement("div");
-    icon.className = "note-icon";
-    icon.textContent = "📘";
-
-    const content = document.createElement("div");
-
-    const heading = document.createElement("h3");
-    heading.textContent = note.title;
-
-    const date = document.createElement("small");
-    date.textContent = note.date || "";
-
-    const preview = document.createElement("p");
-    const text = String(note.summary);
-
-    preview.textContent = text.substring(0, 140) +
-        (text.length > 140 ? "..." : "");
-
-    const viewBtn = document.createElement("button");
-    viewBtn.type = "button";
-    viewBtn.textContent = "View Note";
-
-    viewBtn.addEventListener("click", function() {
-        showSection("dashboard");
-        currentSummaryId = note.id;
-        displayExistingNote(note);
-    });
-
-    content.appendChild(heading);
-    content.appendChild(date);
-    content.appendChild(preview);
-    content.appendChild(viewBtn);
-
-    if (showFavoriteButton) {
-        const favoriteBtn = document.createElement("button");
-
-        favoriteBtn.type = "button";
-        favoriteBtn.textContent = note.favorite
-            ? "★ Remove Favorite"
-            : "☆ Add Favorite";
-
-        favoriteBtn.addEventListener("click", function() {
-            toggleFavorite(note.id);
-        });
-
-        content.appendChild(favoriteBtn);
-    }
-
-    card.appendChild(icon);
-    card.appendChild(content);
-
-    return card;
-}
-
-// =====================================================
-// DISPLAY EXISTING NOTE
-// =====================================================
-
-function displayExistingNote(note) {
-    if (!summaryBox) return;
-
-    summaryBox.replaceChildren();
-
-    const card = document.createElement("div");
-    card.className = "generated-summary";
-
-    const heading = document.createElement("h3");
-    heading.textContent = note.title;
-
-    card.appendChild(heading);
-    card.appendChild(createSummaryList(note.summary));
-
-    const favoriteBtn = document.createElement("button");
-    favoriteBtn.type = "button";
-    favoriteBtn.className = "favorite-btn";
-
-    favoriteBtn.textContent = note.favorite
-        ? "★ Remove from Favorites"
-        : "☆ Add to Favorites";
-
-    favoriteBtn.addEventListener("click", function() {
-        toggleFavorite(note.id);
-    });
-
-    card.appendChild(favoriteBtn);
-    summaryBox.appendChild(card);
-}
-
-// =====================================================
-// RENDER MY NOTES
-// =====================================================
-
-function renderMyNotes() {
-    if (!recentNotes) return;
-
-    recentNotes.replaceChildren();
-
-    const notes = getSavedNotes();
-
-    if (notes.length === 0) {
-        const message = document.createElement("p");
-        message.textContent =
-            "No notes yet. Generate your first summary!";
-
-        recentNotes.appendChild(message);
-        return;
-    }
-
-    notes.forEach(function(note) {
-        recentNotes.appendChild(createNoteCard(note, true));
-    });
-}
-
-// =====================================================
-// RENDER FAVORITES
-// =====================================================
-
-function renderFavorites() {
-    if (!favoritesGrid) return;
-
-    favoritesGrid.replaceChildren();
-
-    const notes = getSavedNotes().filter(function(note) {
-        return note.favorite === true;
-    });
-
-    if (notes.length === 0) {
-        const message = document.createElement("div");
-        message.className = "note-card";
-
-        const icon = document.createElement("div");
-        icon.className = "note-icon";
-        icon.textContent = "⭐";
-
-        const content = document.createElement("div");
-
-        const heading = document.createElement("h3");
-        heading.textContent = "No Favorites Yet";
-
-        const paragraph = document.createElement("p");
-        paragraph.textContent =
-            "Click Add to Favorites on a summary to save it here.";
-
-        content.appendChild(heading);
-        content.appendChild(paragraph);
-
-        message.appendChild(icon);
-        message.appendChild(content);
-
-        favoritesGrid.appendChild(message);
-        return;
-    }
-
-    notes.forEach(function(note) {
-        favoritesGrid.appendChild(createNoteCard(note, true));
-    });
-}
-
-// =====================================================
-// SUMMARIZE PASTED NOTES
+// TEXT SUMMARIZATION
 // =====================================================
 
 if (summarizeBtn) {
-    summarizeBtn.addEventListener("click", async function(event) {
-        event.preventDefault();
+    summarizeBtn.addEventListener("click", async function () {
+        const text = notesInput.value.trim();
 
-        const notes = notesInput.value.trim();
-
-        if (!notes) {
-            alert("Please enter your notes first.");
+        if (!text) {
+            alert("Please enter some text first.");
             return;
         }
 
         summarizeBtn.disabled = true;
-        summarizeBtn.textContent = "Generating Summary...";
-
-        summaryBox.textContent =
-            "Please wait while your notes are summarized...";
+        summarizeBtn.textContent = "Summarizing...";
 
         try {
             const response = await fetch(`${API_URL}/summarize`, {
@@ -888,52 +269,44 @@ if (summarizeBtn) {
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({
-                    notes: notes
-                })
+                body: JSON.stringify({ text: text })
             });
 
             const data = await response.json();
 
-            if (!response.ok || data.success === false) {
-                throw new Error(
-                    data.message || "Summary generation failed."
-                );
+            if (!response.ok) {
+                alert(data.message || data.error || "Summarization failed.");
+                return;
             }
 
-            const summary =
-                data.summary ||
-                data.short_summary ||
-                data.detailed_summary ||
-                data.result;
+            const summary = data.summary || data.result;
 
             if (!summary) {
-                throw new Error("The server did not return a summary.");
+                alert("No summary received from server.");
+                return;
             }
 
-            displaySummary(summary, "✨ Your Summary");
+            displaySummary(summary, "Text Summary");
 
         } catch (error) {
-            console.error("Summary Error:", error);
-            summaryBox.textContent = error.message;
+            console.error(error);
+            alert("Unable to summarize. Please try again.");
 
         } finally {
             summarizeBtn.disabled = false;
-            summarizeBtn.textContent = "✨ Generate Summary";
+            summarizeBtn.textContent = "Summarize";
         }
     });
 }
 
 // =====================================================
-// FILE SELECTION
+// FILE NAME DISPLAY
 // =====================================================
 
 if (fileInput) {
-    fileInput.addEventListener("change", function() {
-        if (fileInput.files.length > 0) {
+    fileInput.addEventListener("change", function () {
+        if (fileInput.files.length > 0 && fileName) {
             fileName.textContent = fileInput.files[0].name;
-        } else {
-            fileName.textContent = "No file selected";
         }
     });
 }
@@ -949,14 +322,12 @@ async function summarizeUploadedFile() {
     }
 
     const file = fileInput.files[0];
-
     const formData = new FormData();
+
     formData.append("file", file);
 
     uploadSummaryBtn.disabled = true;
-    uploadSummaryBtn.textContent = "Generating Summary...";
-
-    summaryBox.textContent = "Reading your document...";
+    uploadSummaryBtn.textContent = "Summarizing...";
 
     try {
         const response = await fetch(`${API_URL}/summarize-file`, {
@@ -966,69 +337,258 @@ async function summarizeUploadedFile() {
 
         const data = await response.json();
 
-        if (!response.ok || data.success === false) {
-            throw new Error(
-                data.message || "Unable to summarize this document."
-            );
+        if (!response.ok) {
+            alert(data.message || data.error || "File summarization failed.");
+            return;
         }
 
-        const summary =
-            data.summary ||
-            data.short_summary ||
-            data.detailed_summary ||
-            data.result;
+        const summary = data.summary || data.result;
 
         if (!summary) {
-            throw new Error("The server did not return a summary.");
+            alert("No summary received.");
+            return;
         }
 
-        displaySummary(summary, "📄 " + file.name);
+        displaySummary(summary, file.name);
 
     } catch (error) {
-        console.error("Document Upload Error:", error);
-        summaryBox.textContent = error.message;
+        console.error(error);
+        alert("Unable to process the document.");
 
     } finally {
         uploadSummaryBtn.disabled = false;
-        uploadSummaryBtn.textContent = "✨ Generate Summary";
+        uploadSummaryBtn.textContent = "Summarize Document";
     }
 }
 
-// Make function available to HTML onclick.
 window.summarizeUploadedFile = summarizeUploadedFile;
+
+// =====================================================
+// SAVE NOTE
+// =====================================================
+
+function saveNote() {
+    if (!currentUser || !currentSummary) return;
+
+    const notes = getNotes();
+
+    notes.unshift({
+        id: Date.now(),
+        title: currentSummaryTitle,
+        summary: currentSummary,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveNotes(notes);
+    displayNotes();
+
+    alert("Note saved successfully!");
+}
+
+// =====================================================
+// ADD FAVORITE
+// =====================================================
+
+function addFavorite() {
+    if (!currentUser || !currentSummary) return;
+
+    const favorites = getFavorites();
+
+    favorites.unshift({
+        id: Date.now(),
+        title: currentSummaryTitle,
+        summary: currentSummary,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveFavorites(favorites);
+    displayFavorites();
+
+    alert("Added to Favorites!");
+}
+
+// =====================================================
+// DISPLAY MY NOTES
+// =====================================================
+
+function displayNotes() {
+    if (!recentNotes || !currentUser) return;
+
+    const notes = getNotes();
+
+    if (notes.length === 0) {
+        recentNotes.innerHTML = "<p>No saved notes yet.</p>";
+        return;
+    }
+
+    recentNotes.innerHTML = notes.map(note => `
+        <div class="note-card">
+            <h3>${escapeHTML(note.title)}</h3>
+            <p>${escapeHTML(note.summary)}</p>
+            <small>${escapeHTML(note.date)}</small>
+            <button type="button" onclick="deleteNote(${note.id})">Delete</button>
+        </div>
+    `).join("");
+}
+
+function deleteNote(id) {
+    const notes = getNotes().filter(note => note.id !== id);
+    saveNotes(notes);
+    displayNotes();
+}
+
+// =====================================================
+// DISPLAY FAVORITES
+// =====================================================
+
+function displayFavorites() {
+    if (!currentUser) return;
+
+    const favoritesContainer = document.querySelector(
+        "#favoritesSection .recent-grid"
+    );
+
+    if (!favoritesContainer) return;
+
+    const favorites = getFavorites();
+
+    if (favorites.length === 0) {
+        favoritesContainer.innerHTML = "<p>No favorites yet.</p>";
+        return;
+    }
+
+    favoritesContainer.innerHTML = favorites.map(item => `
+        <div class="note-card">
+            <h3>${escapeHTML(item.title)}</h3>
+            <p>${escapeHTML(item.summary)}</p>
+            <button type="button" onclick="deleteFavorite(${item.id})">Remove</button>
+        </div>
+    `).join("");
+}
+
+function deleteFavorite(id) {
+    const favorites = getFavorites().filter(item => item.id !== id);
+    saveFavorites(favorites);
+    displayFavorites();
+}
+
+// =====================================================
+// DASHBOARD NAVIGATION
+// =====================================================
+
+function showSection(sectionName) {
+    const sections = document.querySelectorAll(".content-section");
+
+    sections.forEach(section => {
+        section.style.display = "none";
+    });
+
+    const selectedSection = document.getElementById(sectionName + "Section");
+
+    if (selectedSection) {
+        selectedSection.style.display = "block";
+    }
+
+    if (sectionName === "notes") displayNotes();
+    if (sectionName === "favorites") displayFavorites();
+}
+
+document.querySelectorAll("[data-section]").forEach(link => {
+    link.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        const section = this.getAttribute("data-section");
+        showSection(section);
+    });
+});
+
+// =====================================================
+// ACCOUNT SETTINGS
+// =====================================================
+
+function loadUserData() {
+    if (!currentUser) return;
+
+    const accountName = document.getElementById("accountName");
+    const accountEmail = document.getElementById("accountEmail");
+
+    if (accountName) accountName.value = currentUser.name;
+    if (accountEmail) accountEmail.value = currentUser.email;
+
+    displayNotes();
+    displayFavorites();
+}
+
+const accountForm = document.getElementById("accountForm");
+
+if (accountForm) {
+    accountForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const accountName = document.getElementById("accountName");
+        const accountMessage = document.getElementById("accountMessage");
+
+        if (accountName && accountName.value.trim()) {
+            currentUser.name = accountName.value.trim();
+
+            localStorage.setItem("notenovaUser", JSON.stringify(currentUser));
+
+            if (accountMessage) {
+                accountMessage.textContent = "Account updated successfully!";
+            }
+        }
+    });
+}
+
+// =====================================================
+// NOTIFICATION SETTINGS
+// =====================================================
+
+const saveNotificationBtn = document.getElementById("saveNotificationBtn");
+
+if (saveNotificationBtn) {
+    saveNotificationBtn.addEventListener("click", function () {
+        const preferences = {
+            summary: document.getElementById("notificationSummary")?.checked || false,
+            favorites: document.getElementById("notificationFavorites")?.checked || false,
+            updates: document.getElementById("notificationUpdates")?.checked || false
+        };
+
+        if (currentUser) {
+            localStorage.setItem(
+                "notenova_notifications_" + currentUser.email,
+                JSON.stringify(preferences)
+            );
+        }
+
+        const message = document.getElementById("notificationMessage");
+
+        if (message) {
+            message.textContent = "Notification settings saved!";
+        }
+    });
+}
 
 // =====================================================
 // LOGOUT
 // =====================================================
 
-if (logoutBtn) {
-    logoutBtn.addEventListener("click", function() {
-        if (!confirm("Are you sure you want to logout?")) return;
+function logout() {
+    currentUser = null;
+    currentSummary = "";
+    currentSummaryTitle = "";
 
-        if (loginForm) loginForm.reset();
-        if (signupForm) signupForm.reset();
+    localStorage.removeItem("notenovaUser");
 
-        if (notesInput) notesInput.value = "";
-        if (fileInput) fileInput.value = "";
-        if (fileName) fileName.textContent = "No file selected";
-
-        currentUser = null;
-        currentSummaryId = null;
-
-        if (summaryBox) summaryBox.replaceChildren();
-
-        if (accountMessage) accountMessage.textContent = "";
-        if (notificationMessage) {
-            notificationMessage.textContent = "";
-        }
-
-        showLogin();
-    });
+    showLoginPage();
 }
+
+window.logout = logout;
+window.deleteNote = deleteNote;
+window.deleteFavorite = deleteFavorite;
 
 // =====================================================
 // INITIAL PAGE
 // =====================================================
 
-showLogin();
-
+showLoginPage();
