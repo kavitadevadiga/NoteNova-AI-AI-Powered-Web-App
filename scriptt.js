@@ -557,7 +557,12 @@ function saveNote() {
 
     displayNotes();
 
-    alert("Your note has been saved successfully!");
+    const saveBtn = document.getElementById("saveNoteBtn");
+
+    if (saveBtn) {
+        saveBtn.textContent = "✓ Note Saved Successfully!";
+        saveBtn.disabled = true;
+    }
 }
 
 
@@ -588,9 +593,13 @@ function addFavorite() {
 
     displayFavorites();
 
-    alert("Added to Favorites successfully!");
-}
+    const favoriteBtn = document.getElementById("favoriteBtn");
 
+    if (favoriteBtn) {
+        favoriteBtn.textContent = "⭐ Added to Favorites Successfully!";
+        favoriteBtn.disabled = true;
+    }
+}
 
 // =====================================================
 // DISPLAY MY NOTES
