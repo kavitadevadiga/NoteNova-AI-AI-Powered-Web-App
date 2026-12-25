@@ -1,11 +1,14 @@
 
 // =====================================================
-// NOTENOVA AI - COMPLETE JAVASCRIPT
+// NOTENOVA AI - COMPLETE CORRECTED JAVASCRIPT
 // =====================================================
 
 const API_URL = "https://notenovaaiwebsite.onrender.com";
 
+// =====================================================
 // HTML ELEMENTS
+// =====================================================
+
 const loginPage = document.getElementById("loginPage");
 const signupPage = document.getElementById("signupPage");
 const dashboardPage = document.getElementById("dashboardPage");
@@ -36,40 +39,56 @@ let currentSummary = "";
 let currentSummaryTitle = "";
 
 // =====================================================
-// PAGE NAVIGATION
+// SERVER RESPONSE HANDLER
+// =====================================================
+
+async function getResponseData(response) {
+    const text = await response.text();
+
+    try {
+        return text ? JSON.parse(text) : {};
+    } catch (error) {
+        throw new Error("The server returned an invalid response. Please try again.");
+    }
+}
+
+// =====================================================
+// PAGE NAVIGATION - FIXED
 // =====================================================
 
 function showLoginPage() {
-    loginPage.style.display = "block";
-    signupPage.style.display = "none";
-    dashboardPage.style.display = "none";
+    loginPage.classList.remove("hidden");
+    signupPage.classList.add("hidden");
+    dashboardPage.classList.add("hidden");
 }
 
 function showSignupPage() {
-    loginPage.style.display = "none";
-    signupPage.style.display = "block";
-    dashboardPage.style.display = "none";
+    loginPage.classList.add("hidden");
+    signupPage.classList.remove("hidden");
+    dashboardPage.classList.add("hidden");
 }
 
 function showDashboard() {
-    loginPage.style.display = "none";
-    signupPage.style.display = "none";
-    dashboardPage.style.display = "block";
+    loginPage.classList.add("hidden");
+    signupPage.classList.add("hidden");
+    dashboardPage.classList.remove("hidden");
 }
+
+// Signup and login links
 
 const showSignupLink = document.getElementById("showSignup");
 const showLoginLink = document.getElementById("showLogin");
 
 if (showSignupLink) {
-    showSignupLink.addEventListener("click", function (e) {
-        e.preventDefault();
+    showSignupLink.addEventListener("click", function (event) {
+        event.preventDefault();
         showSignupPage();
     });
 }
 
 if (showLoginLink) {
-    showLoginLink.addEventListener("click", function (e) {
-        e.preventDefault();
+    showLoginLink.addEventListener("click", function (event) {
+        event.preventDefault();
         showLoginPage();
     });
 }
@@ -79,8 +98,8 @@ if (showLoginLink) {
 // =====================================================
 
 if (signupForm) {
-    signupForm.addEventListener("submit", async function (e) {
-        e.preventDefault();
+    signupForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
         const name = signupName.value.trim();
         const email = signupEmail.value.trim();
@@ -97,6 +116,12 @@ if (signupForm) {
             return;
         }
 
+        const submitButton = signupForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton) submitButton.disabled = true;
+
         try {
             const response = await fetch(`${API_URL}/register`, {
                 method: "POST",
@@ -110,7 +135,7 @@ if (signupForm) {
                 })
             });
 
-            const data = await response.json();
+            const data = await getResponseData(response);
 
             if (!response.ok) {
                 alert(data.message || data.error || "Registration failed.");
@@ -118,12 +143,16 @@ if (signupForm) {
             }
 
             alert(data.message || "Account created successfully!");
+
             signupForm.reset();
             showLoginPage();
 
         } catch (error) {
-            console.error(error);
-            alert("Unable to connect to the server.");
+            console.error("Signup error:", error);
+            alert(error.message || "Unable to connect to the server.");
+
+        } finally {
+            if (submitButton) submitButton.disabled = false;
         }
     });
 }
@@ -133,8 +162,8 @@ if (signupForm) {
 // =====================================================
 
 if (loginForm) {
-    loginForm.addEventListener("submit", async function (e) {
-        e.preventDefault();
+    loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
         const email = loginEmail.value.trim();
         const password = loginPassword.value;
@@ -143,6 +172,12 @@ if (loginForm) {
             alert("Please enter email and password.");
             return;
         }
+
+        const submitButton = loginForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton) submitButton.disabled = true;
 
         try {
             const response = await fetch(`${API_URL}/login`, {
@@ -156,7 +191,7 @@ if (loginForm) {
                 })
             });
 
-            const data = await response.json();
+            const data = await getResponseData(response);
 
             if (!response.ok) {
                 alert(data.message || data.error || "Invalid login details.");
@@ -168,7 +203,10 @@ if (loginForm) {
                 email: email
             };
 
-            localStorage.setItem("notenovaUser", JSON.stringify(currentUser));
+            localStorage.setItem(
+                "notenovaUser",
+                JSON.stringify(currentUser)
+            );
 
             showDashboard();
             loadUserData();
@@ -176,8 +214,11 @@ if (loginForm) {
             alert("Login successful!");
 
         } catch (error) {
-            console.error(error);
-            alert("Unable to connect to the server.");
+            console.error("Login error:", error);
+            alert(error.message || "Unable to connect to the server.");
+
+        } finally {
+            if (submitButton) submitButton.disabled = false;
         }
     });
 }
@@ -187,12 +228,16 @@ if (loginForm) {
 // =====================================================
 
 function getNotes() {
+    if (!currentUser) return [];
+
     return JSON.parse(
         localStorage.getItem("notenova_notes_" + currentUser.email) || "[]"
     );
 }
 
 function saveNotes(notes) {
+    if (!currentUser) return;
+
     localStorage.setItem(
         "notenova_notes_" + currentUser.email,
         JSON.stringify(notes)
@@ -200,12 +245,16 @@ function saveNotes(notes) {
 }
 
 function getFavorites() {
+    if (!currentUser) return [];
+
     return JSON.parse(
         localStorage.getItem("notenova_favorites_" + currentUser.email) || "[]"
     );
 }
 
 function saveFavorites(favorites) {
+    if (!currentUser) return;
+
     localStorage.setItem(
         "notenova_favorites_" + currentUser.email,
         JSON.stringify(favorites)
@@ -232,19 +281,49 @@ function escapeHTML(value) {
 // DISPLAY SUMMARY
 // =====================================================
 
-function displaySummary(summary, title) {
+function displaySummary(summary, title, importantPoints = []) {
+    if (!summaryBox) return;
+
     currentSummary = summary;
     currentSummaryTitle = title;
+
+    let importantPointsHTML = "";
+
+    if (Array.isArray(importantPoints) && importantPoints.length > 0) {
+        importantPointsHTML = `
+            <h3>Important Points</h3>
+            <ul>
+                ${importantPoints.map(point =>
+                    `<li>${escapeHTML(point)}</li>`
+                ).join("")}
+            </ul>
+        `;
+    } else if (typeof importantPoints === "string" && importantPoints.trim()) {
+        importantPointsHTML = `
+            <h3>Important Points</h3>
+            <p>${escapeHTML(importantPoints)}</p>
+        `;
+    }
 
     summaryBox.innerHTML = `
         <h3>Short Summary</h3>
         <p>${escapeHTML(summary)}</p>
+
+        ${importantPointsHTML}
+
         <button type="button" id="saveNoteBtn">Save Note</button>
         <button type="button" id="favoriteBtn">Add to Favorites</button>
     `;
 
-    document.getElementById("saveNoteBtn").addEventListener("click", saveNote);
-    document.getElementById("favoriteBtn").addEventListener("click", addFavorite);
+    document.getElementById("saveNoteBtn").addEventListener(
+        "click",
+        saveNote
+    );
+
+    document.getElementById("favoriteBtn").addEventListener(
+        "click",
+        addFavorite
+    );
 }
 
 // =====================================================
@@ -253,7 +332,7 @@ function displaySummary(summary, title) {
 
 if (summarizeBtn) {
     summarizeBtn.addEventListener("click", async function () {
-        const text = notesInput.value.trim();
+        const text = notesInput ? notesInput.value.trim() : "";
 
         if (!text) {
             alert("Please enter some text first.");
@@ -272,7 +351,7 @@ if (summarizeBtn) {
                 body: JSON.stringify({ text: text })
             });
 
-            const data = await response.json();
+            const data = await getResponseData(response);
 
             if (!response.ok) {
                 alert(data.message || data.error || "Summarization failed.");
@@ -286,11 +365,15 @@ if (summarizeBtn) {
                 return;
             }
 
-            displaySummary(summary, "Text Summary");
+            displaySummary(
+                summary,
+                "Text Summary",
+                data.important_points || data.key_points || []
+            );
 
         } catch (error) {
-            console.error(error);
-            alert("Unable to summarize. Please try again.");
+            console.error("Summarization error:", error);
+            alert(error.message || "Unable to summarize. Please try again.");
 
         } finally {
             summarizeBtn.disabled = false;
@@ -307,6 +390,8 @@ if (fileInput) {
     fileInput.addEventListener("change", function () {
         if (fileInput.files.length > 0 && fileName) {
             fileName.textContent = fileInput.files[0].name;
+        } else if (fileName) {
+            fileName.textContent = "";
         }
     });
 }
@@ -326,8 +411,10 @@ async function summarizeUploadedFile() {
 
     formData.append("file", file);
 
-    uploadSummaryBtn.disabled = true;
-    uploadSummaryBtn.textContent = "Summarizing...";
+    if (uploadSummaryBtn) {
+        uploadSummaryBtn.disabled = true;
+        uploadSummaryBtn.textContent = "Summarizing...";
+    }
 
     try {
         const response = await fetch(`${API_URL}/summarize-file`, {
@@ -335,7 +422,7 @@ async function summarizeUploadedFile() {
             body: formData
         });
 
-        const data = await response.json();
+        const data = await getResponseData(response);
 
         if (!response.ok) {
             alert(data.message || data.error || "File summarization failed.");
@@ -349,15 +436,21 @@ async function summarizeUploadedFile() {
             return;
         }
 
-        displaySummary(summary, file.name);
+        displaySummary(
+            summary,
+            file.name,
+            data.important_points || data.key_points || []
+        );
 
     } catch (error) {
-        console.error(error);
-        alert("Unable to process the document.");
+        console.error("File summarization error:", error);
+        alert(error.message || "Unable to process the document.");
 
     } finally {
-        uploadSummaryBtn.disabled = false;
-        uploadSummaryBtn.textContent = "Summarize Document";
+        if (uploadSummaryBtn) {
+            uploadSummaryBtn.disabled = false;
+            uploadSummaryBtn.textContent = "Summarize Document";
+        }
     }
 }
 
@@ -426,13 +519,15 @@ function displayNotes() {
             <h3>${escapeHTML(note.title)}</h3>
             <p>${escapeHTML(note.summary)}</p>
             <small>${escapeHTML(note.date)}</small>
-            <button type="button" onclick="deleteNote(${note.id})">Delete</button>
+            <button type="button" onclick="deleteNote(${Number(note.id)})">
+                Delete
+            </button>
         </div>
     `).join("");
 }
 
 function deleteNote(id) {
-    const notes = getNotes().filter(note => note.id !== id);
+    const notes = getNotes().filter(note => note.id !== Number(id));
     saveNotes(notes);
     displayNotes();
 }
@@ -461,13 +556,18 @@ function displayFavorites() {
         <div class="note-card">
             <h3>${escapeHTML(item.title)}</h3>
             <p>${escapeHTML(item.summary)}</p>
-            <button type="button" onclick="deleteFavorite(${item.id})">Remove</button>
+            <button type="button" onclick="deleteFavorite(${Number(item.id)})">
+                Remove
+            </button>
         </div>
     `).join("");
 }
 
 function deleteFavorite(id) {
-    const favorites = getFavorites().filter(item => item.id !== id);
+    const favorites = getFavorites().filter(
+        item => item.id !== Number(id)
+    );
+
     saveFavorites(favorites);
     displayFavorites();
 }
@@ -483,7 +583,9 @@ function showSection(sectionName) {
         section.style.display = "none";
     });
 
-    const selectedSection = document.getElementById(sectionName + "Section");
+    const selectedSection = document.getElementById(
+        sectionName + "Section"
+    );
 
     if (selectedSection) {
         selectedSection.style.display = "block";
@@ -531,10 +633,14 @@ if (accountForm) {
         if (accountName && accountName.value.trim()) {
             currentUser.name = accountName.value.trim();
 
-            localStorage.setItem("notenovaUser", JSON.stringify(currentUser));
+            localStorage.setItem(
+                "notenovaUser",
+                JSON.stringify(currentUser)
+            );
 
             if (accountMessage) {
-                accountMessage.textContent = "Account updated successfully!";
+                accountMessage.textContent =
+                    "Account updated successfully!";
             }
         }
     });
@@ -544,7 +650,9 @@ if (accountForm) {
 // NOTIFICATION SETTINGS
 // =====================================================
 
-const saveNotificationBtn = document.getElementById("saveNotificationBtn");
+const saveNotificationBtn = document.getElementById(
+    "saveNotificationBtn"
+);
 
 if (saveNotificationBtn) {
     saveNotificationBtn.addEventListener("click", function () {
