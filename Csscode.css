@@ -901,4 +901,168 @@ body {
         background: white;
         border-radius: 5px;
     }
+   /* =================================
+   PROFESSIONAL ACCOUNT SETTINGS
+================================= */
+
+.account-settings-card {
+    display: block;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e8eaf2;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    max-width: 100%;
+}
+
+/* Header */
+
+.account-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.account-profile-icon {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eeeeff;
+    border-radius: 18px;
+    font-size: 32px;
+}
+
+.account-card-header h2 {
+    font-size: 24px;
+    color: #172033;
+    margin: 0 0 6px;
+}
+
+.account-card-header p {
+    font-size: 14px;
+    color: #737b8c;
+    margin: 0;
+}
+
+/* Form */
+
+#accountForm {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.account-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+}
+
+.account-form-group label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #273248;
+}
+
+.account-form-group input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid #dce0eb;
+    border-radius: 11px;
+    font-size: 15px;
+    background: #ffffff;
+    color: #273248;
+    outline: none;
+    transition: 0.2s;
+}
+
+.account-form-group input:focus {
+    border-color: #5145e5;
+    box-shadow: 0 0 0 3px rgba(81, 69, 229, 0.12);
+}
+
+.account-form-group input[readonly] {
+    background: #f5f6fa;
+    color: #737b8c;
+}
+
+.account-form-group small {
+    color: #858b99;
+    font-size: 12px;
+}
+
+/* Save Button */
+
+.account-save-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #5145e5, #7065f0);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.account-save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(81, 69, 229, 0.25);
+}
+
+/* Success Message */
+
+.account-message {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #16834b;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+
+    .account-settings-card {
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .account-card-header {
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .account-profile-icon {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        font-size: 26px;
+        border-radius: 14px;
+    }
+
+    .account-card-header h2 {
+        font-size: 20px;
+    }
+
+    .account-card-header p {
+        font-size: 13px;
+    }
+
+    .account-form-group input {
+        padding: 13px;
+        font-size: 14px;
+    }
+
+    .account-save-btn {
+        padding: 14px;
+    }
+
 }
