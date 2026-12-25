@@ -249,77 +249,61 @@
                 <p>Manage your NoteNova AI preferences.</p>
             </div>
 
-            <!-- ACCOUNT SETTINGS -->
-            <div class="note-card settings-card">
-                <div class="note-icon">👤</div>
-                <div class="settings-content">
-                    <h2>Account Information</h2>
-                    <p>View and update your account details.</p>
+            <!-- PROFESSIONAL ACCOUNT SETTINGS -->
+<div class="note-card settings-card account-settings-card">
 
-                    <form id="accountForm">
-                        <label for="accountName">Full Name</label>
-                        <input type="text" id="accountName"
-                            placeholder="Enter your name" required>
+    <div class="account-card-header">
+        <div class="account-profile-icon">👤</div>
 
-                        <label for="accountEmail">Email Address</label>
-                        <input type="email" id="accountEmail"
-                            placeholder="Your email address" readonly>
+        <div>
+            <h2>Account Information</h2>
+            <p>Manage your personal account details.</p>
+        </div>
+    </div>
 
-                        <button type="submit" id="saveAccountBtn" class="main-btn">
-                            Save Account Details
-                        </button>
-                    </form>
+    <form id="accountForm">
 
-                    <p id="accountMessage" role="status" aria-live="polite"></p>
-                </div>
-            </div>
+        <div class="account-form-group">
+            <label for="accountName">Full Name</label>
 
-            <!-- NOTIFICATION SETTINGS -->
-            <div class="note-card settings-card">
-                <div class="note-icon">🔔</div>
-                <div class="settings-content">
-                    <h2>Notification Preferences</h2>
-                    <p>Choose which notifications you want to receive.</p>
+            <input
+                type="text"
+                id="accountName"
+                placeholder="Enter your full name"
+                required
+            >
+        </div>
 
-                    <div class="notification-option">
-                        <div>
-                            <strong>Summary Notifications</strong>
-                            <p>Notifications about your generated summaries.</p>
-                        </div>
-                        <label>
-                            <input type="checkbox" id="notificationSummary" checked>
-                            <span>Enable</span>
-                        </label>
-                    </div>
+        <div class="account-form-group">
+            <label for="accountEmail">Email Address</label>
 
-                    <div class="notification-option">
-                        <div>
-                            <strong>Favorites Notifications</strong>
-                            <p>Updates related to your favorite notes.</p>
-                        </div>
-                        <label>
-                            <input type="checkbox" id="notificationFavorites" checked>
-                            <span>Enable</span>
-                        </label>
-                    </div>
+            <input
+                type="email"
+                id="accountEmail"
+                placeholder="Your email address"
+                readonly
+            >
 
-                    <div class="notification-option">
-                        <div>
-                            <strong>General Updates</strong>
-                            <p>General NoteNova AI updates.</p>
-                        </div>
-                        <label>
-                            <input type="checkbox" id="notificationUpdates">
-                            <span>Enable</span>
-                        </label>
-                    </div>
+            <small>Your registered email address</small>
+        </div>
 
-                    <button type="button" id="saveNotificationBtn" class="main-btn">
-                        Save Notification Preferences
-                    </button>
+        <button
+            type="submit"
+            id="saveAccountBtn"
+            class="main-btn account-save-btn"
+        >
+            💾 Save Account Details
+        </button>
 
-                    <p id="notificationMessage" role="status" aria-live="polite"></p>
-                </div>
+    </form>
+
+    <p id="accountMessage"
+       class="account-message"
+       role="status"
+       aria-live="polite">
+    </p>
+
+
             </div>
 
         </section>
