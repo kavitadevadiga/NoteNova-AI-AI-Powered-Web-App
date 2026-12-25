@@ -837,7 +837,7 @@ function showSection(sectionName) {
 if (menuBtn && sidebar) {
 
     menuBtn.addEventListener("click", () => {
-        sidebar.classList.toggle("active");
+        sidebar.classList.toggle("open");
     });
 
 }
