@@ -121,6 +121,7 @@ document.getElementById("showLogin").addEventListener("click", function(event) {
 // SIGNUP
 // =====================================================
 
+
 if (signupForm) {
     signupForm.addEventListener("submit", async function(event) {
         event.preventDefault();
@@ -159,7 +160,6 @@ if (signupForm) {
                 return;
             }
 
-            alert(data.message || "Account created successfully!");
             signupForm.reset();
             showLoginPage();
 
@@ -170,6 +170,7 @@ if (signupForm) {
         }
     });
 }
+
 
 // =====================================================
 // LOGIN
