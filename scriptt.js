@@ -1,6 +1,7 @@
 
 // =====================================================
-// NOTENOVA AI - COMPLETE CORRECTED JAVASCRIPT
+// NOTENOVA AI - COMPLETE UPDATED JAVASCRIPT
+// PART 1 OF 4
 // =====================================================
 
 const API_URL = "https://notenovaaiwebsite.onrender.com";
@@ -82,20 +83,22 @@ function showDashboard() {
     showSection("dashboard");
 }
 
-// Signup and login links
+// =====================================================
+// SIGNUP AND LOGIN LINKS
+// =====================================================
 
 const showSignupLink = document.getElementById("showSignup");
 const showLoginLink = document.getElementById("showLogin");
 
 if (showSignupLink) {
-    showSignupLink.addEventListener("click", function (event) {
+    showSignupLink.addEventListener("click", function(event) {
         event.preventDefault();
         showSignupPage();
     });
 }
 
 if (showLoginLink) {
-    showLoginLink.addEventListener("click", function (event) {
+    showLoginLink.addEventListener("click", function(event) {
         event.preventDefault();
         showLoginPage();
     });
@@ -106,7 +109,7 @@ if (showLoginLink) {
 // =====================================================
 
 if (signupForm) {
-    signupForm.addEventListener("submit", async function (event) {
+    signupForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
         const name = signupName.value.trim();
@@ -123,8 +126,7 @@ if (signupForm) {
             alert("Passwords do not match.");
             return;
         }
-
-        const submitButton = signupForm.querySelector(
+const submitButton = signupForm.querySelector(
             'button[type="submit"]'
         );
 
@@ -164,13 +166,12 @@ if (signupForm) {
         }
     });
 }
-
 // =====================================================
 // LOGIN
 // =====================================================
 
 if (loginForm) {
-    loginForm.addEventListener("submit", async function (event) {
+    loginForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
         const email = loginEmail.value.trim();
@@ -206,7 +207,6 @@ if (loginForm) {
                 return;
             }
 
-            // Your Flask backend returns the user inside data.user.
             currentUser = {
                 name: data.user?.name || email.split("@")[0],
                 email: data.user?.email || email
@@ -231,17 +231,21 @@ if (loginForm) {
         }
     });
 }
-
 // =====================================================
+// PART 2 OF 4
 // LOCAL STORAGE
 // =====================================================
 
 function getNotes() {
     if (!currentUser) return [];
 
-    return JSON.parse(
-        localStorage.getItem("notenova_notes_" + currentUser.email) || "[]"
-    );
+    try {
+        return JSON.parse(
+            localStorage.getItem("notenova_notes_" + currentUser.email) || "[]"
+        );
+    } catch (error) {
+        return [];
+    }
 }
 
 function saveNotes(notes) {
@@ -256,9 +260,13 @@ function saveNotes(notes) {
 function getFavorites() {
     if (!currentUser) return [];
 
-    return JSON.parse(
-        localStorage.getItem("notenova_favorites_" + currentUser.email) || "[]"
-    );
+    try {
+        return JSON.parse(
+            localStorage.getItem("notenova_favorites_" + currentUser.email) || "[]"
+        );
+    } catch (error) {
+        return [];
+    }
 }
 
 function saveFavorites(favorites) {
@@ -275,7 +283,7 @@ function saveFavorites(favorites) {
 // =====================================================
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
+    return String(value).replace(/[&<>"']/g, function(character) {
         return {
             "&": "&amp;",
             "<": "&lt;",
@@ -287,7 +295,7 @@ function escapeHTML(value) {
 }
 
 // =====================================================
-// SEPARATE SHORT SUMMARY AND IMPORTANT POINTS
+// PARSE SUMMARY RESPONSE
 // =====================================================
 
 function parseSummaryResponse(rawSummary) {
@@ -301,18 +309,16 @@ function parseSummaryResponse(rawSummary) {
         /IMPORTANT KEY POINTS:\s*([\s\S]*)$/i
     );
 
-    let shortSummary = shortMatch
+    const shortSummary = shortMatch
         ? shortMatch[1].trim()
         : raw;
 
-    let importantPoints = [];
-
-    if (pointsMatch) {
-        importantPoints = pointsMatch[1]
+    const importantPoints = pointsMatch
+        ? pointsMatch[1]
             .split(/\r?\n/)
             .map(point => point.replace(/^\s*[-•*]\s*/, "").trim())
-            .filter(point => point.length > 0);
-    }
+            .filter(point => point.length > 0)
+        : [];
 
     return {
         shortSummary: shortSummary,
@@ -362,70 +368,46 @@ function displaySummary(shortSummary, title, importantPoints = []) {
         </button>
     `;
 
-    document.getElementById("saveNoteBtn").addEventListener(
-        "click",
-        saveNote
-    );
+    document.getElementById("saveNoteBtn")
+        ?.addEventListener("click", saveNote);
 
-    document.getElementById("favoriteBtn").addEventListener(
-        "click",
-        addFavorite
-    );
+    document.getElementById("favoriteBtn")
+        ?.addEventListener("click", addFavorite);
 }
-
 // =====================================================
+// PART 3 - SUMMARIZE, SAVE NOTES AND FAVORITES
+// =====================================================
+
 // TEXT SUMMARIZATION
-// =====================================================
-
 if (summarizeBtn) {
     summarizeBtn.addEventListener("click", async function () {
         const text = notesInput ? notesInput.value.trim() : "";
 
         if (!text) {
-            alert("Please enter some text first.");
+            alert("Please enter some text first!");
             return;
         }
 
-        summarizeBtn.disabled = true;
-        summarizeBtn.textContent = "Summarizing...";
-
         try {
+            summarizeBtn.disabled = true;
+            summarizeBtn.textContent = "Summarizing...";
+
             const response = await fetch(`${API_URL}/summarize`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                // IMPORTANT: Flask expects "notes", not "text".
-                body: JSON.stringify({
-                    notes: text
-                })
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ notes: text })
             });
 
             const data = await getResponseData(response);
 
-            if (!response.ok) {
-                alert(data.message || data.error || "Summarization failed.");
-                return;
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Summarization failed.");
             }
 
-            if (!data.summary) {
-                alert("No summary received from server.");
-                return;
-            }
-
-            const result = parseSummaryResponse(data.summary);
-
-            displaySummary(
-                result.shortSummary,
-                "Text Summary",
-                result.importantPoints
-            );
+            displaySummary(data.summary);
 
         } catch (error) {
-            console.error("Summarization error:", error);
-            alert(error.message || "Unable to summarize. Please try again.");
-
+            alert(error.message);
         } finally {
             summarizeBtn.disabled = false;
             summarizeBtn.textContent = "Summarize";
@@ -433,39 +415,30 @@ if (summarizeBtn) {
     });
 }
 
-// =====================================================
-// FILE NAME DISPLAY
-// =====================================================
 
+// FILE NAME DISPLAY
 if (fileInput) {
     fileInput.addEventListener("change", function () {
-        if (fileInput.files.length > 0 && fileName) {
-            fileName.textContent = fileInput.files[0].name;
-        } else if (fileName) {
-            fileName.textContent = "";
+        const fileName = this.files.length
+            ? this.files[0].name
+            : "No file selected";
+
+        if (fileNameDisplay) {
+            fileNameDisplay.textContent = fileName;
         }
     });
 }
 
-// =====================================================
-// SUMMARIZE UPLOADED DOCUMENT
-// =====================================================
 
+// UPLOAD AND SUMMARIZE FILE
 async function summarizeUploadedFile() {
     if (!fileInput || !fileInput.files.length) {
         alert("Please choose a document first!");
         return;
     }
 
-    const file = fileInput.files[0];
     const formData = new FormData();
-
-    formData.append("file", file);
-
-    if (uploadSummaryBtn) {
-        uploadSummaryBtn.disabled = true;
-        uploadSummaryBtn.textContent = "Summarizing...";
-    }
+    formData.append("file", fileInput.files[0]);
 
     try {
         const response = await fetch(`${API_URL}/summarize-file`, {
@@ -475,157 +448,238 @@ async function summarizeUploadedFile() {
 
         const data = await getResponseData(response);
 
-        if (!response.ok) {
-            alert(data.message || data.error || "File summarization failed.");
-            return;
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "File summarization failed.");
         }
 
-        if (!data.summary) {
-            alert("No summary received from server.");
-            return;
-        }
-
-        const result = parseSummaryResponse(data.summary);
-
-        displaySummary(
-            result.shortSummary,
-            file.name,
-            result.importantPoints
-        );
+        displaySummary(data.summary);
 
     } catch (error) {
-        console.error("File summarization error:", error);
-        alert(error.message || "Unable to process the document.");
-
-    } finally {
-        if (uploadSummaryBtn) {
-            uploadSummaryBtn.disabled = false;
-            uploadSummaryBtn.textContent = "Summarize Document";
-        }
+        alert(error.message);
     }
 }
 
 window.summarizeUploadedFile = summarizeUploadedFile;
 
-// =====================================================
+
 // SAVE NOTE
-// =====================================================
+if (saveNoteBtn) {
+    saveNoteBtn.addEventListener("click", function () {
+        const summary = summaryOutput
+            ? summaryOutput.innerText.trim()
+            : "";
 
-function saveNote() {
-    if (!currentUser || !currentSummary) return;
+        if (!summary) {
+            alert("Please summarize something first!");
+            return;
+        }
 
-    const notes = getNotes();
+        const notes = getNotes();
 
-    notes.unshift({
-        id: Date.now(),
-        title: currentSummaryTitle,
-        summary: currentSummary,
-        date: new Date().toLocaleDateString()
+        notes.push({
+            id: Date.now(),
+            content: summary,
+            date: new Date().toLocaleString()
+        });
+
+        saveNotes(notes);
+        alert("Note saved successfully!");
     });
-
-    saveNotes(notes);
-    displayNotes();
-
-    alert("Note saved successfully!");
 }
 
-// =====================================================
+
 // ADD FAVORITE
-// =====================================================
+if (addFavoriteBtn) {
+    addFavoriteBtn.addEventListener("click", function () {
+        const summary = summaryOutput
+            ? summaryOutput.innerText.trim()
+            : "";
 
-function addFavorite() {
-    if (!currentUser || !currentSummary) return;
+        if (!summary) {
+            alert("Please summarize something first!");
+            return;
+        }
 
-    const favorites = getFavorites();
+        const favorites = getFavorites();
 
-    favorites.unshift({
-        id: Date.now(),
-        title: currentSummaryTitle,
-        summary: currentSummary,
-        date: new Date().toLocaleDateString()
+        favorites.push({
+            id: Date.now(),
+            content: summary,
+            date: new Date().toLocaleString()
+        });
+
+        saveFavorites(favorites);
+        alert("Added to favorites!");
     });
-
-    saveFavorites(favorites);
-    displayFavorites();
-
-    alert("Added to Favorites!");
 }
 
-// =====================================================
-// DISPLAY MY NOTES
-// =====================================================
 
+// DISPLAY SAVED NOTES
 function displayNotes() {
-    if (!recentNotes || !currentUser) return;
+    if (!notesList) return;
 
     const notes = getNotes();
 
-    if (notes.length === 0) {
-        recentNotes.innerHTML = "<p>No saved notes yet.</p>";
-        return;
-    }
+    notesList.innerHTML = "";
 
-    recentNotes.innerHTML = notes.map(note => `
-        <div class="note-card">
-            <h3>${escapeHTML(note.title)}</h3>
-            <p>${escapeHTML(note.summary)}</p>
-            <small>${escapeHTML(note.date)}</small>
-
-            <button type="button"
-                onclick="deleteNote(${Number(note.id)})">
-                Delete
-            </button>
-        </div>
-    `).join("");
+    notes.forEach(function (note) {
+        notesList.innerHTML += `
+            <div class="note-card">
+                <p>${escapeHTML(note.content)}</p>
+                <small>${escapeHTML(note.date)}</small>
+                <button onclick="deleteNote(${note.id})">
+                    Delete
+                </button>
+            </div>
+        `;
+    });
 }
 
-function deleteNote(id) {
-    const notes = getNotes().filter(
-        note => Number(note.id) !== Number(id)
-    );
 
+// DELETE NOTE
+function deleteNote(id) {
+    const notes = getNotes().filter(note => note.id !== id);
     saveNotes(notes);
     displayNotes();
 }
 
 window.deleteNote = deleteNote;
 
-// =====================================================
+
 // DISPLAY FAVORITES
-// =====================================================
-
 function displayFavorites() {
-    if (!currentUser) return;
-
-    const favoritesContainer = document.querySelector(
-        "#favoritesSection .recent-grid"
-    );
-
-    if (!favoritesContainer) return;
+    if (!favoritesList) return;
 
     const favorites = getFavorites();
 
-    if (favorites.length === 0) {
-        favoritesContainer.innerHTML = "<p>No favorites yet.</p>";
-        return;
-    }
+    favoritesList.innerHTML = "";
 
-    favoritesContainer.innerHTML = favorites.map(item => `
-        <div class="note-card">
-            <h3>${escapeHTML(item.title)}</h3>
-            <p>${escapeHTML(item.summary)}</p>
-            <small>${escapeHTML(item.date || "")}</small>
-
-            <button type="button"
-                onclick="deleteFavorite(${Number(item.id)})">
-                Remove
-            </button>
-        </div>
-    `).join("");
+    favorites.forEach(function (favorite) {
+        favoritesList.innerHTML += `
+            <div class="favorite-card">
+                <p>${escapeHTML(favorite.content)}</p>
+                <small>${escapeHTML(favorite.date)}</small>
+                <button onclick="deleteFavorite(${favorite.id})">
+                    Delete
+                </button>
+            </div>
+        `;
+    });
 }
 
+
+// DELETE FAVORITE
 function deleteFavorite(id) {
     const favorites = getFavorites().filter(
-        item => Number(item.id) !== Number(id)
+        favorite => favorite.id !== id
     );
-                     
+
+    saveFavorites(favorites);
+    displayFavorites();
+}
+
+window.deleteFavorite = deleteFavorite;
+// =====================================================
+// PART 4 - DASHBOARD NAVIGATION AND SETTINGS
+// =====================================================
+
+
+// SHOW DASHBOARD SECTION
+function showSection(sectionName) {
+    document.querySelectorAll(".content-section").forEach(section => {
+        section.classList.add("hidden");
+    });
+
+    const selectedSection = document.getElementById(
+        sectionName + "Section"
+    );
+
+    if (selectedSection) {
+        selectedSection.classList.remove("hidden");
+    }
+
+    if (sectionName === "notes") {
+        displayNotes();
+    }
+
+    if (sectionName === "favorites") {
+        displayFavorites();
+    }
+
+    if (sidebar) {
+        sidebar.classList.remove("active");
+    }
+}
+
+
+// LOAD USER DATA
+function loadUserData() {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    if (accountName) {
+        accountName.value = user.name || "";
+    }
+
+    if (accountEmail) {
+        accountEmail.value = user.email || "";
+    }
+
+    displayNotes();
+    displayFavorites();
+}
+
+
+// SIDEBAR MENU
+if (menuToggle && sidebar) {
+    menuToggle.addEventListener("click", function () {
+        sidebar.classList.toggle("active");
+    });
+}
+
+
+// SIDEBAR NAVIGATION
+document.querySelectorAll("[data-section]").forEach(button => {
+    button.addEventListener("click", function () {
+        const sectionName = this.dataset.section;
+        showSection(sectionName);
+    });
+});
+
+
+// ACCOUNT SETTINGS
+if (accountForm) {
+    accountForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+        if (accountName) {
+            user.name = accountName.value.trim();
+        }
+
+        localStorage.setItem("user", JSON.stringify(user));
+
+        alert("Account settings updated successfully!");
+    });
+}
+
+
+// NOTIFICATION SETTINGS
+if (notificationBtn) {
+    notificationBtn.addEventListener("click", function () {
+        alert("Notification settings are currently unavailable.");
+    });
+}
+
+
+// LOGOUT
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", function () {
+        localStorage.removeItem("user");
+        showLoginPage();
+    });
+}
+
+
+// INITIAL PAGE
+showLoginPage();
