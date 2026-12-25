@@ -825,7 +825,7 @@ function showSection(sectionName) {
     }
 
     if (sidebar) {
-        sidebar.classList.remove("active");
+         sidebar.classList.remove("open");
     }
 }
 
