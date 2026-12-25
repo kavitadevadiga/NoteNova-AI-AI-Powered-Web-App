@@ -217,7 +217,6 @@ if (loginForm) {
             );
 
             showDashboard();
-            alert("Login successful!");
 
         } catch (error) {
             alert(error.message);
@@ -225,7 +224,10 @@ if (loginForm) {
             button.disabled = false;
         }
     });
-}// =====================================================
+}
+
+
+// =====================================================
 // PART 2 OF 4
 // NOTES STORAGE AND SUMMARY DISPLAY
 // =====================================================
@@ -412,7 +414,7 @@ function displaySummary(rawSummary, title = "My Summary") {
         .addEventListener("click", addFavorite);
 }
 // =====================================================
-// PART 3 OF 4
+
 // SUMMARIZATION, SAVED NOTES AND FAVORITES
 // =====================================================
 
@@ -653,11 +655,11 @@ function deleteNote(id) {
     saveNotes(notes);
 
     displayNotes();
-
-    alert("Note deleted.");
 }
 
 window.deleteNote = deleteNote;
+
+
 
 
 // =====================================================
@@ -705,6 +707,7 @@ function displayFavorites() {
 // DELETE FAVORITE
 // =====================================================
 
+
 function deleteFavorite(id) {
 
     const favorites = getFavorites().filter(
@@ -714,11 +717,10 @@ function deleteFavorite(id) {
     saveFavorites(favorites);
 
     displayFavorites();
-
-    alert("Favorite removed.");
 }
 
 window.deleteFavorite = deleteFavorite;
+
 // =====================================================
 // NOTENOVA AI - COMPLETE JAVASCRIPT
 // PART 4 OF 4
